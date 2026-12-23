@@ -398,15 +398,39 @@ function parse(rows){var x=gridParse(rows),y=scan(rows),r=x.r;
  var tp=x.tp||{};if(y.tpS)for(var kk in y.tpS)if(!tp[kk])tp[kk]=y.tpS[kk];if(!tp[1]&&r.rows.c1)tp[1]=r.rows.c1;if(!tp[2]&&r.rows.c2)tp[2]=r.rows.c2;if(!tp[7]&&r.rows.c3)tp[7]=r.rows.c3;r.tp=tp;return r}
 /*ENDPURE*/
 function showDet(r){if(!$("det"))return;lastDet=r;$("det").innerHTML=["n1","n2","n3"].map(function(n,i){var v=r[K[i]];return"<div><span>"+t(n)+"</span><b>"+(v!=null?fmt(v):"…")+"</b></div>"}).join("")+(r.nm!=null?"<div><span>"+t("rowsf")+"</span><b>"+fmt(r.nm)+"/"+fmt(TPL.length)+"</b></div>":"")}
-function loadOcr(){return new Promise(function(ok,no){if(window.Tesseract)return ok();var s=document.createElement("script");s.src="tesseract/tesseract.min.js";
- s.onload=ok;s.onerror=function(){cam.local=false;var s2=document.createElement("script");s2.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s2.onload=ok;s2.onerror=no;document.head.appendChild(s2)};document.head.appendChild(s)})}
+function loadOcr(){return new Promise(function(ok,no){
+ if(window.Tesseract)return ok();
+ var s=document.createElement("script");s.src=abs("tesseract/tesseract.min.js");
+ s.onload=function(){cam.local=true;ok()};
+ s.onerror=function(){cam.local=false;var s2=document.createElement("script");
+  s2.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+  s2.onload=ok;s2.onerror=no;document.head.appendChild(s2)};
+ document.head.appendChild(s)
+})}
 function abs(p){return new URL(p,location.href).href}
 function simd(){try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))}catch(e){return false}}
 function tmo(p,ms){return Promise.race([p,new Promise(function(_,no){setTimeout(function(){no(new Error("timeout"))},ms)})])}
 function lg(m){if(!cam.ready&&cam.say)cam.say(t("s_load")+" "+(m.status||"")+(m.progress!=null?" "+Math.round(m.progress*100)+"%":""))}
 function getW(){if(!cam.w){cam.ready=false;cam.lerr="";cam.w=(async function(){await loadOcr();var w;
- try{if(!cam.local)throw new Error("no local files");w=await tmo(Tesseract.createWorker("eng",1,{workerPath:abs("tesseract/worker.min.js"),corePath:abs("tesseract/core/"+(simd()?"tesseract-core-simd-lstm.wasm.js":"tesseract-core-lstm.wasm.js")),langPath:abs("tesseract/lang"),workerBlobURL:false,gzip:true,logger:lg}),60000)}
- catch(e){cam.lerr=String(e&&e.message||e).slice(0,60);w=await tmo(Tesseract.createWorker("eng",1,{logger:lg}),60000)}
+ try{
+  if(!cam.local)throw new Error("local Tesseract.js not found");
+  /* corePath must be the DIRECTORY containing all four v5 core builds */
+  w=await tmo(Tesseract.createWorker("eng",1,{
+   workerPath:abs("tesseract/worker.min.js"),
+   corePath:abs("tesseract/core"),
+   langPath:abs("tesseract/lang"),
+   workerBlobURL:false,gzip:true,logger:lg
+  }),60000)
+ }catch(e){
+  cam.lerr=String(e&&e.message||e).slice(0,90);cam.local=false;
+  /* Pinned CDN fallback; local files remain the preferred path */
+  w=await tmo(Tesseract.createWorker("eng",1,{
+   workerPath:"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js",
+   corePath:"https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1",
+   langPath:"https://tessdata.projectnaptha.com/4.0.0",
+   gzip:true,logger:lg
+  }),60000)
+ }
  await w.setParameters({tessedit_pageseg_mode:"4",tessedit_char_whitelist:""});var rc=w.recognize;w.recognize=function(){cam.n=(cam.n||0)+1;return rc.apply(w,arguments)};cam.pm="loc";cam.ready=true;return w})()}return cam.w}
 async function setMode(m){var w=await getW();if(cam.pm===m)return w;
  await w.setParameters(m==="line"||m==="block"?{tessedit_char_whitelist:"0123456789.",tessedit_pageseg_mode:m==="line"?"7":"6"}:{tessedit_char_whitelist:"",tessedit_pageseg_mode:"4"});cam.pm=m;return w}
