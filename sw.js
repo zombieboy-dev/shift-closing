@@ -1,7 +1,7 @@
 /* Shift Closing - OCR-aware offline cache */
 "use strict";
 
-var CACHE_VERSION = "shift-closing-v2";
+var CACHE_VERSION = "shift-closing-v3";
 
 /*
  * These files are optional until the tesseract/ directory is uploaded.
