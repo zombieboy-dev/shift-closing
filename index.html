@@ -226,53 +226,49 @@ bn:{title:"শিফট ক্লোজিং রিপোর্ট- ব্ল�
 function offState(){var e=$("off");if(!e)return;var ok=("serviceWorker" in navigator)&&window.isSecureContext;
  e.textContent=!ok?t("off_x"):(cam.ready&&navigator.serviceWorker.controller?t("off_ok"):t("off_no"))}
 function t(k){return L[lang][k]!=null?L[lang][k]:L.en[k]}
-function norm(s){return String(s).replace(/[০-৯]/g,function(d){return bn.indexOf(d)}).replace(/[^0-9.]/g,"")}
+function norm(s){return String(s).replace(/[০-৯]/g,function(d){return bn.indexOf(d)}).replace(/[^0-9]/g,"")}
 function num(id){var v=norm($(id).value);return v===""?null:parseFloat(v)}
 function fmt(n,dec){var s=Number(n).toLocaleString("en-IN",{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0});return lang==="bn"?s.replace(/[0-9]/g,function(d){return bn[d]}):s}
 function applyLang(){document.documentElement.lang=lang==="bn"?"bn":"en";
  document.querySelectorAll("[data-i]").forEach(function(e){e.textContent=t(e.getAttribute("data-i"))});
  $("ex").placeholder=t("exc");$("lang").textContent=lang==="bn"?"EN":"বাং";showDet(lastDet||{});offState();calc()}
+function cnum(id){var v=num(id);return v===null?null:v-(+$(id).dataset.b||0)+bonus}
+function showBonus(){["c1","c2","c3"].forEach(function(id){var e=$(id);e.placeholder=bonus?"+"+fmt(bonus):"";if(e===document.activeElement)return;var v=cnum(id);if(v===null){e.dataset.b=0;return}e.value=v;e.dataset.b=bonus})}
 function calc(){
  var zero=$("zero").checked;document.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("on",norm($("ex").value)===c.getAttribute("data-v"))});
  $("prevBox").style.display=zero?"none":"block";
  var p=zero?[0,0,0]:[num("p1"),num("p2"),num("p3")];
- var c=[num("c1"),num("c2"),num("c3")];
+ var c=[cnum("c1"),cnum("c2"),cnum("c3")];
  var out=$("out"),msg=$("msg");
  if(c.concat(p).some(function(x){return x===null})){out.hidden=true;return}
  out.hidden=false;
  var N=["Preform quantity","Blowed preform quantity","Into filler machine bottle quantity"];
+ function T(b,e){return lang==="bn"?b:e}
+ function B(i){return'<b class="in">'+N[i]+"</b>"}
  var d=[c[0]-p[0],c[1]-p[1],c[2]-p[2]];
  var probs=[];
- function P(t,body,fix){probs.push('<div class="msg err"><b>'+t+'</b>'+body+'<span class="fix">করণীয়: '+fix+'</span></div>')}
- var neg=false;
+ function P(t,body,fix){probs.push('<div class="msg err"><b>'+t+'</b>'+body+'<span class="fix">'+T("করণীয়: ","What to do: ")+fix+'</span></div>')}
+ var neg=false,x=bonus;
  if(!zero){
-  if(p[0]<p[1])P("আগের শিফটের রিডিংয়ে সমস্যা","আগের শিফটে Preform ("+fmt(p[0])+") Blowed ("+fmt(p[1])+") এর চেয়ে ছোট, যা হতে পারে না।","আগের শিফটের Preform ও Blowed কাউন্টার আবার মিলিয়ে ঠিক করুন।");
-  if(p[1]<p[2])P("আগের শিফটের রিডিংয়ে সমস্যা","আগের শিফটে Blowed ("+fmt(p[1])+") Filler bottle ("+fmt(p[2])+") এর চেয়ে ছোট, যা হতে পারে না।","আগের শিফটের Blowed ও Filler bottle কাউন্টার আবার মিলিয়ে ঠিক করুন।");
+  if(p[0]<p[1])P(T("আগের শিফটের রিডিংয়ে সমস্যা","Problem in previous shift readings"),T("আগের শিফটে Preform ("+fmt(p[0])+") Blowed ("+fmt(p[1])+") এর চেয়ে ছোট, যা হতে পারে না।","Previous Preform ("+fmt(p[0])+") is smaller than Blowed ("+fmt(p[1])+"), which is impossible."),T("আগের শিফটের Preform ও Blowed কাউন্টার আবার মিলিয়ে ঠিক করুন।","Recheck the previous Preform and Blowed counters."));
+  if(p[1]<p[2])P(T("আগের শিফটের রিডিংয়ে সমস্যা","Problem in previous shift readings"),T("আগের শিফটে Blowed ("+fmt(p[1])+") Filler bottle ("+fmt(p[2])+") এর চেয়ে ছোট, যা হতে পারে না।","Previous Blowed ("+fmt(p[1])+") is smaller than Filler bottle ("+fmt(p[2])+"), which is impossible."),T("আগের শিফটের Blowed ও Filler bottle কাউন্টার আবার মিলিয়ে ঠিক করুন।","Recheck the previous Blowed and Filler bottle counters."));
  }
  for(var i=0;i<3;i++){
   if(d[i]<0){neg=true;
-   P(N[i]+" কাউন্টারে সমস্যা","এখনকার রিডিং ("+fmt(c[i])+") আগের রিডিং ("+fmt(p[i])+") এর চেয়ে ছোট।","মেশিনের কাউন্টার আবার দেখে এখনকার রিডিং ঠিক করুন (কোনো ডিজিট বাদ পড়ল কিনা দেখুন)। কাউন্টার ০ থেকে শুরু হয়ে থাকলে উপরের টিক দিন। আগের শিফটের রিডিং ভুল হলে সেটা ঠিক করুন।");
+   P(T(N[i]+" কাউন্টারে সমস্যা","Problem in "+N[i]+" counter"),T("এখনকার রিডিং ("+fmt(c[i])+") আগের রিডিং ("+fmt(p[i])+") এর চেয়ে ছোট।","Current reading ("+fmt(c[i])+") is smaller than the previous one ("+fmt(p[i])+")."),T("মেশিনের কাউন্টার আবার দেখে ঠিক করুন। কাউন্টার ০ থেকে শুরু হয়ে থাকলে উপরের টিক দিন।","Check the machine counter again. If counters started from 00, tick the box above."));
   }
  }
  if(!neg){
-  var v12=d[0]<d[1],v23=d[1]<d[2];
-  if(v12&&v23){
-   P("কাউন্টারে গরমিল: Preform বা Filler","এই শিফটে Preform "+fmt(d[0])+", Blowed "+fmt(d[1])+", Filler bottle "+fmt(d[2])+" হয়েছে। অথচ Preform ≥ Blowed ≥ Filler bottle হওয়ার কথা।<br>সম্ভাব্য ভুল: <b class=\"in\">Preform quantity</b> (খুব ছোট লেখা) অথবা <b class=\"in\">Into filler machine bottle quantity</b> (খুব বড় লেখা)। Blowed ঠিক আছে বলে মনে হয়।","মেশিন দেখে Preform এর এখনকার রিডিং অন্তত "+fmt(p[0]+d[2])+" আছে কিনা দেখুন। ঠিক থাকলে Filler এর এখনকার রিডিং সর্বোচ্চ "+fmt(p[2]+d[0])+" হওয়ার কথা, সেটা মিলিয়ে নিন।");
-  }else if(v12){
-   if(d[2]>d[0]){
-    P("কাউন্টারে সমস্যা: Preform quantity","এই শিফটে Preform "+fmt(d[0])+" কিন্তু Blowed "+fmt(d[1])+" ও Filler bottle "+fmt(d[2])+" — প্রিফর্ম ঢোকার চেয়ে বেশি ব্লো বা ফিলার হওয়া সম্ভব নয়।<br>সম্ভাব্য ভুল: <b class=\"in\">Preform quantity</b> এখনকার রিডিং খুব ছোট লেখা হয়েছে।","মেশিন দেখে Preform এর এখনকার রিডিং আবার লিখুন। এটা অন্তত "+fmt(p[0]+d[1])+" হওয়ার কথা। Preform ঠিক থাকলে Blowed ও Filler দুটোই বেশি লেখা হয়েছে কিনা দেখুন।");
-   }else{
-    P("কাউন্টারে সমস্যা: Blowed preform quantity","এই শিফটে Preform "+fmt(d[0])+" কিন্তু Blowed "+fmt(d[1])+" — ঢোকার চেয়ে বেশি ব্লো হওয়া সম্ভব নয়।<br>সম্ভাব্য ভুল: <b class=\"in\">Blowed preform quantity</b> এখনকার রিডিং বেশি লেখা হয়েছে।","মেশিন দেখে Blowed এর এখনকার রিডিং আবার লিখুন। এটা সর্বোচ্চ "+fmt(p[1]+d[0])+" হওয়ার কথা। Blowed ঠিক থাকলে Preform এর রিডিং ছোট লেখা হয়েছে কিনা দেখুন।");
-   }
-  }else if(v23){
-   if(d[2]>d[0]){
-    P("কাউন্টারে সমস্যা: Into filler machine bottle quantity","এই শিফটে Blowed "+fmt(d[1])+" কিন্তু Filler এ "+fmt(d[2])+" বোতল ঢুকেছে — ব্লো হওয়ার চেয়ে বেশি বোতল ফিলারে ঢোকা সম্ভব নয়।<br>সম্ভাব্য ভুল: <b class=\"in\">Into filler machine bottle quantity</b> এখনকার রিডিং বেশি লেখা হয়েছে।","মেশিন দেখে Filler এর এখনকার রিডিং আবার লিখুন। এটা সর্বোচ্চ "+fmt(p[2]+d[1])+" হওয়ার কথা।");
-   }else{
-    P("কাউন্টারে সমস্যা: Blowed preform quantity","এই শিফটে Blowed "+fmt(d[1])+" কিন্তু Filler এ "+fmt(d[2])+" বোতল ঢুকেছে — ব্লো হওয়ার চেয়ে বেশি বোতল ফিলারে ঢোকা সম্ভব নয়।<br>সম্ভাব্য ভুল: <b class=\"in\">Blowed preform quantity</b> এখনকার রিডিং ছোট লেখা হয়েছে।","মেশিন দেখে Blowed এর এখনকার রিডিং আবার লিখুন। এটা অন্তত "+fmt(p[1]+d[2])+" হওয়ার কথা। Blowed ঠিক থাকলে Filler এর রিডিং বেশি লেখা হয়েছে কিনা দেখুন।");
-   }
-  }
+  var v12=d[0]<d[1],v23=d[1]<d[2],sum=T("এই শিফটে Preform "+fmt(d[0])+", Blowed "+fmt(d[1])+", Filler bottle "+fmt(d[2])+" হয়েছে। Preform ≥ Blowed ≥ Filler bottle হওয়ার কথা।","This shift: Preform "+fmt(d[0])+", Blowed "+fmt(d[1])+", Filler bottle "+fmt(d[2])+". It should be Preform ≥ Blowed ≥ Filler bottle.");
+  function W(k,body,fix){P(T("কাউন্টারে সমস্যা: ","Counter problem: ")+k,sum+"<br>"+body,fix)}
+  function low(i,v){return T("মেশিন দেখে "+B(i)+" আবার লিখুন। এটা অন্তত "+fmt(v-x)+" হওয়ার কথা।","Re-enter "+B(i)+" from the machine. It should be at least "+fmt(v-x)+".")}
+  function high(i,v){return T("মেশিন দেখে "+B(i)+" আবার লিখুন। এটা সর্বোচ্চ "+fmt(v-x)+" হওয়ার কথা।","Re-enter "+B(i)+" from the machine. It should be at most "+fmt(v-x)+".")}
+  function likely(i,small){return T("সম্ভাব্য ভুল: "+B(i)+(small?" খুব ছোট লেখা হয়েছে।":" বেশি লেখা হয়েছে।"),"Likely mistake: "+B(i)+(small?" is too small.":" is too large."))}
+  if(v12&&v23)W("Preform / Filler",T("সম্ভাব্য ভুল: "+B(0)+" (খুব ছোট) অথবা "+B(2)+" (খুব বড়)।","Likely mistake: "+B(0)+" (too small) or "+B(2)+" (too large)."),low(0,p[0]+d[2])+" "+high(2,p[2]+d[0]));
+  else if(v12){if(d[2]>d[0])W(N[0],likely(0,true),low(0,p[0]+d[1]));else W(N[1],likely(1,false),high(1,p[1]+d[0]))}
+  else if(v23){if(d[2]>d[0])W(N[2],likely(2,false),high(2,p[2]+d[1]));else W(N[1],likely(1,true),low(1,p[1]+d[2]))}
  }
- if(!probs.length&&d[0]===0)P("এই শিফটে Preform ০","Preform এর এখনকার ও আগের রিডিং একই, তাই Yield বের করা যাচ্ছে না।","Preform এর এখনকার রিডিং আবার দেখে লিখুন।");
+ if(!probs.length&&d[0]===0)P(T("এই শিফটে Preform ০","Preform is 0 this shift"),T("Preform এর এখনকার ও আগের রিডিং একই, তাই Yield বের করা যাচ্ছে না।","Current and previous Preform readings are the same, so yield can't be calculated."),T("Preform এর রিডিং আবার দেখে লিখুন।","Recheck the Preform reading."));
  if(probs.length){
   msg.innerHTML=probs.join("");
   ["yield","good","tot","pw","bw"].forEach(function(i){$(i).textContent="–"});
@@ -281,7 +277,7 @@ function calc(){
   var e=bonus;
  var pw=d[0]-d[1],bw=d[1]-d[2],pp=pw/d[0]*100,bp=d[1]?bw/d[1]*100:0,u=" "+t("u");
  if(pp>5||bp>5){
-  msg.innerHTML='<div class="msg err"><b>সতর্কতা: রিজেক্ট অস্বাভাবিক বেশি</b>'+(pp>5?"Preform Reject "+fmt(pp,2)+"%। ":"")+(bp>5?"Bottle Reject "+fmt(bp,2)+"%। ":"")+'<span class="fix">করণীয়: কাউন্টারের রিডিং আরেকবার মিলিয়ে দেখুন। রিডিং ঠিক থাকলে রিজেক্ট আসলেই বেশি হয়েছে।</span></div>';
+  msg.innerHTML='<div class="msg err"><b>'+T("সতর্কতা: রিজেক্ট অস্বাভাবিক বেশি","Warning: rejects unusually high")+'</b>'+(pp>5?"Preform Reject "+fmt(pp,2)+"%"+T("। ",". "):"")+(bp>5?"Bottle Reject "+fmt(bp,2)+"%"+T("। ",". "):"")+'<span class="fix">'+T("করণীয়: কাউন্টারের রিডিং আরেকবার মিলিয়ে দেখুন। রিডিং ঠিক থাকলে রিজেক্ট আসলেই বেশি হয়েছে।","What to do: recheck the readings. If they are right, rejects really are high.")+'</span></div>';
  }else{msg.innerHTML='<div class="msg ok">'+t("ok")+(e?" (+"+fmt(e)+")":"")+'</div>'}
  $("yield").textContent=fmt(d[2]/d[0]*100,2)+"%";
  $("good").textContent=fmt(d[2])+u;$("tot").textContent=fmt(d[0])+u;
@@ -411,7 +407,7 @@ function lg(m){if(!cam.ready&&cam.say)cam.say(t("s_load")+" "+(m.status||"")+(m.
 function getW(){if(!cam.w){cam.ready=false;cam.lerr="";cam.w=(async function(){await loadOcr();var w;
  try{if(!cam.local)throw new Error("no local files");w=await tmo(Tesseract.createWorker("eng",1,{workerPath:abs("tesseract/worker.min.js"),corePath:abs("tesseract/core/"+(simd()?"tesseract-core-simd-lstm.wasm.js":"tesseract-core-lstm.wasm.js")),langPath:abs("tesseract/lang"),workerBlobURL:false,gzip:true,logger:lg}),60000)}
  catch(e){cam.lerr=String(e&&e.message||e).slice(0,60);w=await tmo(Tesseract.createWorker("eng",1,{logger:lg}),60000)}
- await w.setParameters({tessedit_pageseg_mode:"4",tessedit_char_whitelist:""});cam.pm="loc";cam.ready=true;return w})()}return cam.w}
+ await w.setParameters({tessedit_pageseg_mode:"4",tessedit_char_whitelist:""});var rc=w.recognize;w.recognize=function(){cam.n=(cam.n||0)+1;return rc.apply(w,arguments)};cam.pm="loc";cam.ready=true;return w})()}return cam.w}
 async function setMode(m){var w=await getW();if(cam.pm===m)return w;
  await w.setParameters(m==="line"||m==="block"?{tessedit_char_whitelist:"0123456789.",tessedit_pageseg_mode:m==="line"?"7":"6"}:{tessedit_char_whitelist:"",tessedit_pageseg_mode:"4"});cam.pm=m;return w}
 function flat(d,w,h){var n=w*h,v=new Uint8Array(n),S=8,gw=Math.ceil(w/S),gh=Math.ceil(h/S),g=new Uint8Array(gw*gh),g2=new Uint8Array(gw*gh),i,x,y,a,b,m,p,gr,mx;
@@ -538,7 +534,7 @@ async function readPhoto(src,w,h){var g=findRegion(src,w,h),T=[[1100,false,g],[1
   if(!best)best=r;else{var hi=sc(r)>sc(best)?r:best,lo=hi===r?best:r;K.forEach(function(k){if(hi[k]==null&&lo[k]!=null)hi[k]=lo[k]});best=hi}
   if(cnt(best)===3&&best.chk!==false&&good(best))return best}
  return sane(best||{})}
-function accept(r){K.forEach(function(k){$(k).value=r[k]!=null?Number(r[k])+bonus:""});var pe=!$("zero").checked&&!$("p1").value;saved=false;calc();
+function accept(r){K.forEach(function(k){$(k).value=r[k]!=null?Number(r[k]):"";$(k).dataset.b=0});var pe=!$("zero").checked&&!$("p1").value;saved=false;showBonus();calc();
  $("camNote").innerHTML='<div class="msg'+(r.chk!==true||K.some(function(k){return r[k]==null})?'':' ok')+'">'+t("camok")+(K.some(function(k){return r[k]==null})?"<br>⚠ "+t("miss")+["n1","n2","n3"].filter(function(n,i){return r[K[i]]==null}).map(t).join(", "):"")+(r.chk!==true?"<br>⚠ "+t("verbad"):"")+(pe?"<br>"+t("prevask"):"")+"</div>";if(pe)$("p1").focus()}
 function sane(r){var ok=function(a,b){return a!=null&&b!=null&&a>=b&&(a-b)<.2*a},o={c1:r.c1,c2:r.c2,c3:r.c3};
  if(r.chk===true){if(r.c1!=null&&!ok(r.c1,r.c2))delete r.c1;if(r.c3!=null&&!(r.c3<=r.E&&(r.E-r.c3)<.1*r.E))delete r.c3;return r}
@@ -558,9 +554,11 @@ function busy(b){$("camBtn").disabled=b}
 async function readFile(f){if(!f)return;
  function S(x){$("camNote").innerHTML='<div class="msg">'+x+'</div>'}
  cam.say=S;S(t("s_img"));busy(true);
- try{var b;try{b=await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){b=await createImageBitmap(f)}
+ var t0=Date.now(),t1=t0;
+ try{await getW();t1=Date.now();cam.n=0;var b;try{b=await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){b=await createImageBitmap(f)}
   var r=await readPhoto(b,b.width,b.height);if(b.close)b.close();
-  if(K.some(function(k){return r[k]!=null}))accept(r);else S(t("s_none"))}
+  if(K.some(function(k){return r[k]!=null}))accept(r);else S(t("s_none"));
+  $("camNote").insertAdjacentHTML("beforeend",'<div class="hint">⏱ load '+((t1-t0)/1000).toFixed(1)+"s · read "+((Date.now()-t1)/1000).toFixed(1)+"s · pass "+cam.n+" · "+(cam.local&&!cam.lerr?"local":"online")+" · "+(simd()?"SIMD":"no-SIMD")+"</div>")}
  catch(e){cam.w=null;cam.pm=null;S(t("s_ocr"))}
  busy(false)}
 function onFile(){var f=this.files[0];this.value="";readFile(f)}
@@ -580,7 +578,7 @@ tb.addEventListener("click",function(){var n=isDark()?"light":"dark";root.setAtt
 $("lang").addEventListener("click",function(){lang=lang==="bn"?"en":"bn";try{localStorage.setItem("sc-lang",lang)}catch(e){}applyLang()});
 
 ["p1","p2","p3","c1","c2","c3","ex","zero"].forEach(function(i){$(i).addEventListener("input",calc);$(i).addEventListener("change",calc)});
-$("clear").addEventListener("click",function(){["p1","p2","p3","c1","c2","c3","ex"].forEach(function(i){$(i).value=""});$("zero").checked=false;$("camNote").innerHTML="";calc()});
+$("clear").addEventListener("click",function(){["p1","p2","p3","c1","c2","c3","ex"].forEach(function(i){$(i).value="";$(i).dataset.b=0});$("zero").checked=false;$("camNote").innerHTML="";calc()});
 icon();applyLang();
 try{if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(){return navigator.serviceWorker.ready}).then(offState).catch(function(){})}}catch(e){}
 setTimeout(function(){try{getW().then(offState).catch(function(){cam.w=null;offState()})}catch(e){cam.w=null}},800);
@@ -602,7 +600,7 @@ document.querySelectorAll("#savePanel .sb").forEach(function(b){b.addEventListen
 function unsave(){saved=false;$("saveMsg").innerHTML="";paint()}
 ["p1","p2","p3","c1","c2","c3","ex","zero"].forEach(function(i){$(i).addEventListener("input",unsave);$(i).addEventListener("change",unsave)});
 $("saveBtn").addEventListener("click",function(){if(saved||$("yield").textContent==="–")return;
- var z=$("zero").checked,p=z?[0,0,0]:[num("p1"),num("p2"),num("p3")],c=[num("c1"),num("c2"),num("c3")],x=bonus;
+ var z=$("zero").checked,p=z?[0,0,0]:[num("p1"),num("p2"),num("p3")],c=[cnum("c1"),cnum("c2"),cnum("c3")],x=bonus;
  if(c.concat(p).some(function(v){return v===null}))return;
  var d0=c[0]-p[0],d1=c[1]-p[1],d2=c[2]-p[2];if(!(d0>0))return;
  hist.unshift({id:Date.now(),t:Date.now(),s:shift,o:$("opt").value.trim().slice(0,120),z:z,p:p,c:c,e:x,u:d0,b:d1,g:d2,pw:d0-d1,bw:d1-d2,pp:(d0-d1)/d0*100,bp:d1?(d1-d2)/d1*100:0,y:d2/d0*100,w:!!$("msg").querySelector(".err")});
@@ -611,7 +609,7 @@ $("saveBtn").addEventListener("click",function(){if(saved||$("yield").textConten
 function pre(){var an=$("autoNote");an.textContent="";
  if(!hist.length||$("zero").checked||$("p1").value||$("p2").value||$("p3").value)return;
  var h=hist[0];["p1","p2","p3"].forEach(function(id,i){$(id).value=h.c[i]});an.dataset.t=h.t;an.textContent=t("autoNote").replace("%s",dstr(h.t));calc()}
-$("clear").addEventListener("click",function(){saved=false;bonus=0;exInfo();$("saveMsg").innerHTML="";pre();paint()});
+$("clear").addEventListener("click",function(){saved=false;bonus=0;showBonus();exInfo();$("saveMsg").innerHTML="";pre();paint()});
 function rep(h){var u=" "+t("u");return t("title")+"\n"+dstr(h.t)+(h.s?" | "+t("shiftL")+" "+h.s:"")+"\n"+t("r1")+": "+fmt(h.g)+u+"\n"+t("r2")+": "+fmt(h.bw)+u+" ("+fmt(h.bp,2)+"%)\n"+t("r3")+": "+fmt(h.pw)+u+" ("+fmt(h.pp,2)+"%)\n"+t("r4")+": "+fmt(h.u)+u+"\n"+t("yl")+": "+fmt(h.y,2)+"%"+(h.o?"\n"+h.o:"")}
 function cp(s,b){function done(){b.textContent=t("copied");setTimeout(function(){b.textContent=t("cpy")},1300)}
  function fb(){var a=document.createElement("textarea");a.value=s;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){}a.remove()}
@@ -641,19 +639,21 @@ $("rs").addEventListener("click",function(){$("rf").click()});
 $("rf").addEventListener("change",function(){var f=this.files[0];this.value="";if(!f)return;var fr=new FileReader();
  fr.onload=function(){try{var d=JSON.parse(fr.result),a=Array.isArray(d)?d:d.hist;if(!Array.isArray(a))throw 0;
   var ids={};hist.forEach(function(h){ids[h.id]=1});var n=0;
-  a.forEach(function(h){if(h&&typeof h.t==="number"&&typeof h.y==="number"&&Array.isArray(h.c)&&!ids[h.id]){hist.push(h);ids[h.id]=1;n++}});
+  a.forEach(function(h){var f=Number.isFinite,arr=function(v){return Array.isArray(v)&&v.length===3&&v.every(f)};
+   if(h&&Number.isSafeInteger(h.id)&&["t","u","b","g","pw","bw","pp","bp","y"].every(function(k){return f(h[k])})&&arr(h.c)&&!ids[h.id]){hist.push(h);ids[h.id]=1;n++}});
   hist.sort(function(x,y){return y.t-x.t});hSave();rh();$("hmsg").innerHTML='<div class="msg ok" style="margin-top:10px">'+t("rok").replace("%s",fmt(n))+"</div>"}
   catch(e){$("hmsg").innerHTML='<div class="msg" style="margin-top:10px">'+t("rbad")+"</div>"}};fr.readAsText(f)});
 $("lang").addEventListener("click",function(){exInfo();var an=$("autoNote");if(an.dataset.t&&an.textContent)an.textContent=t("autoNote").replace("%s",dstr(+an.dataset.t));if(document.body.classList.contains("hv"))rh()});
 ld();try{var ss=localStorage.getItem("sc-shift");setShift(ss||"")}catch(e){}
 L.en.exAdd="Add";L.bn.exAdd="যোগ করুন";L.en.exInfo="Extra added to all 3 counters: +%s";L.bn.exInfo="৩টি কাউন্টারেই বাড়তি যোগ হয়েছে: +%s";L.en.exUndo="Undo";L.bn.exUndo="বাতিল";
 var C3=["c1","c2","c3"];
+C3.forEach(function(id){var e=$(id);e.addEventListener("focus",function(){var v=num(id),b=+e.dataset.b||0;if(v!==null&&b)e.value=v-b;e.dataset.b=0});e.addEventListener("blur",function(){showBonus();calc()})});
 function exInfo(){$("exInfo").innerHTML=bonus?'<div class="msg ok" style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>'+t("exInfo").replace("%s",fmt(bonus))+'</span><button type="button" id="exUndo" class="mini">'+t("exUndo")+"</button></div>":""}
-function addEx(v){v=+v;if(!(v>0))return;var dl=v-bonus;C3.forEach(function(id){var n=num(id);if(n!==null)$(id).value=Math.max(0,n+dl)});bonus=v;unsave();exInfo();calc()}
+function addEx(v){v=+v;if(!(v>0))return;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();bonus=v;showBonus();unsave();exInfo();calc()}
 document.querySelectorAll(".chip").forEach(function(c){c.addEventListener("click",function(){addEx(c.getAttribute("data-v"))})});
 $("exAdd").addEventListener("click",function(){addEx(norm($("ex").value));$("ex").value="";calc()});
 $("ex").addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();$("exAdd").click()}});
-$("exInfo").addEventListener("click",function(ev){if(ev.target.id!=="exUndo")return;C3.forEach(function(id){var n=num(id);if(n!==null)$(id).value=Math.max(0,n-bonus)});bonus=0;unsave();exInfo();calc()});
+$("exInfo").addEventListener("click",function(ev){if(ev.target.id!=="exUndo")return;bonus=0;showBonus();unsave();exInfo();calc()});
 pre();applyLang();paint();exInfo();
 })();
 </script>
@@ -718,7 +718,7 @@ function makeMap(w,h){var c=document.createElement("canvas");c.width=w;c.height=
    vx=nx*rim-px/(w/2)*.24;vy=ny*rim-py/r*.24}
   d[o]=128+127*cl(vx);d[o+1]=128+127*cl(vy);d[o+2]=128;d[o+3]=255}
  g.putImageData(im,0,0);return c.toDataURL()}
-function layout(){var w=nav.clientWidth,h=nav.clientHeight-2*PAD;tw=(w-2*PAD)/N;
+function layout(){var w=nav.clientWidth,h=nav.clientHeight-2*PAD;if(w<=2*PAD||h<=0)return;tw=(w-2*PAD)/N;
  nav.style.setProperty("--lw",tw+"px");
  if(root.classList.contains("lg-rf")){var m=document.getElementById("lg-map"),u=makeMap(Math.round(tw),Math.round(h)),mx=h*.3;
   m.setAttribute("href",u);m.setAttributeNS("http://www.w3.org/1999/xlink","href",u);m.setAttribute("width",tw);m.setAttribute("height",h);
