@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shift Closing</title>
 <style>
+#shotWrap[hidden]{display:none!important}
 :root{--bg:#fff;--card:#fff;--ink:#14231f;--mute:#5d6e68;--line:#d5ddda;--acc:#0b6b57;--acc2:#e8f3ef;--bad:#b3261e;--warn:#fff3d6;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#000;--ink:#eef5f2;--mute:#9bb0a9;--line:#232e2a;--acc:#4fd1b0;--acc2:#06140f;--bad:#ff8a80;--warn:#1f1a08;color-scheme:dark}}
@@ -179,7 +180,7 @@ input[type=text]:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(10,122,
 
 <section>
 <h2 data-i="cur"></h2>
-<button id="camBtn" class="camBtn" type="button" data-i="cam"></button><input type="file" id="file1" accept="image/*" capture="environment" hidden><input type="file" id="file2" accept="image/*" hidden><div id="camNote"></div><div id="shotWrap" hidden><p class="hint" data-i="shotL"></p><div id="shotBox" style="max-height:55vh;overflow:auto;border-radius:12px;border:1px solid var(--line)"><img id="shot" alt="" style="display:block;width:100%"></div></div>
+<button id="camBtn" class="camBtn" type="button" data-i="cam"></button><input type="file" id="file1" accept="image/*" capture="environment" hidden><input type="file" id="file2" accept="image/*" hidden><div id="camNote"></div><div id="shotWrap" hidden style="display:flex;align-items:center;gap:10px;margin:8px 0"><img id="shot" alt="photo" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--acc);cursor:pointer;flex:none"><span class="hint" data-i="shotL"></span></div>
 <label for="c1" data-i="n1"></label><input type="text" id="c1" inputmode="numeric" autocomplete="off">
 <label for="c2" data-i="n2"></label><input type="text" id="c2" inputmode="numeric" autocomplete="off">
 <label for="c3" data-i="n3"></label><input type="text" id="c3" inputmode="numeric" autocomplete="off">
@@ -213,8 +214,10 @@ input[type=text]:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(10,122,
 <div class="wm">『ᴢᴏᴍʙɪᴇ_ʙᴏʏ』</div>
 </main>
 <nav class="nav"><button type="button" id="tabC" class="on" data-i="tabC"></button><button type="button" id="tabH" data-i="tabH"></button></nav>
+<div id="view" hidden style="position:fixed;inset:0;z-index:60;background:#000"><div id="viewBox" style="width:100%;height:100%;overflow:auto"><img id="big" alt="" style="display:block;width:100%"></div><button id="viewX" type="button" aria-label="Close" style="position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top,0px));width:46px;height:46px;padding:0;border-radius:50%;background:#222;color:#fff;border:1px solid #fff">✕</button></div>
 <div id="cam"><div class="cbox">
 <div id="s1"><b data-i="q"></b><p style="font-size:14px;color:var(--mute)" data-i="qn"></p><div class="row"><button id="yes" type="button" data-i="yes"></button><button id="no" type="button" data-i="no"></button></div><div class="row"><button id="x1" type="button" data-i="cancel"></button></div></div>
+<div id="s3" hidden><div class="row"><button id="pickCam" type="button" data-i="pCam"></button><button id="pickGal" type="button" data-i="pGal"></button></div><div class="row"><button id="x3" type="button" data-i="cancel"></button></div></div>
 <div id="s2" hidden><div class="row" id="camTools" hidden><button id="torch" type="button" hidden>🔦</button><input id="zoom" type="range" hidden style="flex:3"></div><div class="vw"><video id="vid" playsinline muted></video><i class="guide"></i></div><p class="hint" id="gd" style="margin:6px 0 0"></p><p id="st" style="font-size:14px"></p><div class="det" id="det"></div>
 <div class="bar"><button id="gal" type="button" aria-label="Gallery">🖼️</button><button id="now" type="button" aria-label="Capture"></button><button id="x2" type="button" aria-label="Close">✕</button></div>
 </div>
@@ -222,8 +225,8 @@ input[type=text]:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(10,122,
 <script>
 (function(){
 var bn="০১২৩৪৫৬৭৮৯",lang="en",$=function(i){return document.getElementById(i)};
-var L={en:{title:"Shift Closing Report- Blowing",prev:"Previous shift last counters",zero:"Tick if counters start from 00✅",n1:"Preform quantity",n2:"Blowed preform quantity",n3:"Into filler machine bottle quantity",cur:"Our shift last counters",shotL:"Scanned photo (tap to zoom). Match it with the numbers below.",cam:"📷 Scan counters",exl:"Extra count (optional, added to all 3 counters)",exc:"Other number",res:"Result",r1:"Blowing Bottle",r2:"Bottle Reject",r3:"Preform Reject",r4:"Preform Used",yl:"Yield",clr:"Clear & new calculation",u:"pcs",ok:"✅ All readings look OK",camok:"📷 Read from camera. Please verify with the machine screen.",prevask:"Enter previous shift counters manually.",q:"Do the counters start from 00?",qn:'If "No", you will enter previous shift counters manually.',yes:"Yes, from 00",no:"No, running",cancel:"Cancel",verok:"✔ Matches Productivity (E/B), so Blowed is verified.",verbad:"A number may be misread, please check against the machine.",rowsf:"Rows recognised",off_ok:"✅ Ready to use offline",off_no:"⏳ Preparing offline mode (keep internet on once)",off_x:"Offline mode needs the page opened over https",s_up:"Bring the upper rows (Preform, Blowed) into view",s_dn:"Keep the rows down to Filler in view",miss:"Not found in the picture: ",now:"Read now",pick:"Take photo",gal:"Upload photo",up:"🖼️ Upload from gallery",close:"Close",s_start:"Starting camera…",s_aim:"Point at the monitor and press the white button",s_load:"Loading reader (first time may take 10–20 sec)…",s_scan:"Scanning…",s_hold:"Found it, hold steady…",s_hard:"Hard to read. Move closer, hold steady, avoid glare.",s_noperm:"Camera did not start. The white button opens the phone camera.",s_ocr:"Reader could not start. Turn on internet and try again.",s_none:"Nothing could be read. Try again.",s_img:"Reading photo…",s_lock:"Locked on the numbers, reading fast…",s_zoom:"Zooming in on the screen…",s_guide:"Keep the number column inside the frame, fill the screen as much as you can."},
-bn:{title:"শিফট ক্লোজিং রিপোর্ট- ব্লোয়িং",prev:"আগের শিফটের শেষ কাউন্টার",zero:"কাউন্টার 00 হলে টিক দিন✅",n1:"প্রিফর্ম সংখ্যা",n2:"ব্লো করা প্রিফর্ম সংখ্যা",n3:"ফিলার মেশিনে ঢোকা বোতল সংখ্যা",cur:"আমাদের শিফটের শেষ কাউন্টার",shotL:"স্ক্যান করা ছবি (চাপলে বড় হবে)। নিচের সংখ্যার সাথে মিলিয়ে নিন।",cam:"📷 কাউন্টার স্ক্যান",exl:"বাড়তি কাউন্টার (ঐচ্ছিক, ৩টি কাউন্টারেই যুক্ত হবে)",exc:"অন্য সংখ্যা",res:"ফলাফল",r1:"ফিলারে ঢোকা ভালো বোতল",r2:"বোতল রিজেক্ট",r3:"প্রিফর্ম রিজেক্ট",r4:"মোট প্রিফর্ম ব্যবহার",yl:"ইল্ড (Yield)",clr:"সব মুছে নতুন হিসেব",u:"পিস",ok:"✅ সব রিডিং ঠিক আছে",camok:"📷 ক্যামেরা থেকে পড়া হয়েছে। মেশিনের স্ক্রিনের সাথে মিলিয়ে নিন।",prevask:"আগের শিফটের কাউন্টার নিজে লিখুন।",q:"কাউন্টার কি 00 থেকে শুরু হয়েছে?",qn:'"না" হলে আগের শিফটের কাউন্টার আপনি নিজে লিখবেন।',yes:"হ্যাঁ, 00 থেকে",no:"না, চলমান",cancel:"বাতিল",verok:"✔ Productivity (E/B) এর সাথে মিলেছে, ব্লো করা সংখ্যা নিশ্চিত।",verbad:"কোনো সংখ্যা ভুল পড়া হতে পারে, মেশিনের সাথে মিলিয়ে নিন।",rowsf:"চেনা সারি",off_ok:"✅ অফলাইনে ব্যবহারের জন্য প্রস্তুত",off_no:"⏳ অফলাইন প্রস্তুত হচ্ছে (একবার ইন্টারনেট চালু রাখুন)",off_x:"অফলাইনের জন্য পেজ https দিয়ে খুলতে হবে",s_up:"উপরের সারি (Preform, Blowed) ফ্রেমে আনুন",s_dn:"নিচে Filler সারি পর্যন্ত ফ্রেমে রাখুন",miss:"ছবিতে পাওয়া যায়নি: ",now:"এখনই পড়ুন",pick:"ছবি তুলুন",gal:"ছবি আপলোড",up:"🖼️ গ্যালারি থেকে আপলোড",close:"বন্ধ",s_start:"ক্যামেরা চালু হচ্ছে…",s_aim:"মনিটরের দিকে তাক করে সাদা বাটন চাপুন",s_load:"রিডার লোড হচ্ছে (প্রথমবার ১০-২০ সেকেন্ড লাগতে পারে)…",s_scan:"স্ক্যান হচ্ছে…",s_hold:"পেয়েছি, স্থির ধরে রাখুন…",s_hard:"পড়তে সমস্যা হচ্ছে। কাছে ও স্থির ধরুন, আলোর ঝিলিক এড়ান।",s_noperm:"ক্যামেরা চালু হয়নি। সাদা বাটন চাপলে ফোনের ক্যামেরা খুলবে।",s_ocr:"রিডার চালু করা যায়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন।",s_none:"কিছু পড়া যায়নি, আবার চেষ্টা করুন।",s_img:"ছবি পড়া হচ্ছে…",s_lock:"নম্বর ধরা পড়েছে, দ্রুত পড়া হচ্ছে…",s_zoom:"স্ক্রিনে জুম করা হচ্ছে…",s_guide:"সংখ্যার কলামটা ফ্রেমের ভেতরে রাখুন, স্ক্রিন যত বেশি সম্ভব ভরে ধরুন।"}};
+var L={en:{title:"Shift Closing Report- Blowing",prev:"Previous shift last counters",zero:"Tick if counters start from 00✅",n1:"Preform quantity",n2:"Blowed preform quantity",n3:"Into filler machine bottle quantity",cur:"Our shift last counters",shotL:"Tap the photo to check the numbers",pCam:"📷 Camera",pGal:"🖼️ Gallery",cam:"📷 Scan counters",exl:"Extra count (optional, added to all 3 counters)",exc:"Other number",res:"Result",r1:"Blowing Bottle",r2:"Bottle Reject",r3:"Preform Reject",r4:"Preform Used",yl:"Yield",clr:"Clear & new calculation",u:"pcs",ok:"✅ All readings look OK",camok:"📷 Read from camera. Please verify with the machine screen.",prevask:"Enter previous shift counters manually.",q:"Do the counters start from 00?",qn:'If "No", you will enter previous shift counters manually.',yes:"Yes, from 00",no:"No, running",cancel:"Cancel",verok:"✔ Matches Productivity (E/B), so Blowed is verified.",verbad:"A number may be misread, please check against the machine.",rowsf:"Rows recognised",off_ok:"✅ Ready to use offline",off_no:"⏳ Preparing offline mode (keep internet on once)",off_x:"Offline mode needs the page opened over https",s_up:"Bring the upper rows (Preform, Blowed) into view",s_dn:"Keep the rows down to Filler in view",miss:"Not found in the picture: ",now:"Read now",pick:"Take photo",gal:"Upload photo",up:"🖼️ Upload from gallery",close:"Close",s_start:"Starting camera…",s_aim:"Point at the monitor and press the white button",s_load:"Loading reader (first time may take 10–20 sec)…",s_scan:"Scanning…",s_hold:"Found it, hold steady…",s_hard:"Hard to read. Move closer, hold steady, avoid glare.",s_noperm:"Camera did not start. The white button opens the phone camera.",s_ocr:"Reader could not start. Turn on internet and try again.",s_none:"Nothing could be read. Try again.",s_img:"Reading photo…",s_lock:"Locked on the numbers, reading fast…",s_zoom:"Zooming in on the screen…",s_guide:"Keep the number column inside the frame, fill the screen as much as you can."},
+bn:{title:"শিফট ক্লোজিং রিপোর্ট- ব্লোয়িং",prev:"আগের শিফটের শেষ কাউন্টার",zero:"কাউন্টার 00 হলে টিক দিন✅",n1:"প্রিফর্ম সংখ্যা",n2:"ব্লো করা প্রিফর্ম সংখ্যা",n3:"ফিলার মেশিনে ঢোকা বোতল সংখ্যা",cur:"আমাদের শিফটের শেষ কাউন্টার",shotL:"সংখ্যা মেলাতে ছবিতে চাপুন",pCam:"📷 ক্যামেরা",pGal:"🖼️ গ্যালারি",cam:"📷 কাউন্টার স্ক্যান",exl:"বাড়তি কাউন্টার (ঐচ্ছিক, ৩টি কাউন্টারেই যুক্ত হবে)",exc:"অন্য সংখ্যা",res:"ফলাফল",r1:"ফিলারে ঢোকা ভালো বোতল",r2:"বোতল রিজেক্ট",r3:"প্রিফর্ম রিজেক্ট",r4:"মোট প্রিফর্ম ব্যবহার",yl:"ইল্ড (Yield)",clr:"সব মুছে নতুন হিসেব",u:"পিস",ok:"✅ সব রিডিং ঠিক আছে",camok:"📷 ক্যামেরা থেকে পড়া হয়েছে। মেশিনের স্ক্রিনের সাথে মিলিয়ে নিন।",prevask:"আগের শিফটের কাউন্টার নিজে লিখুন।",q:"কাউন্টার কি 00 থেকে শুরু হয়েছে?",qn:'"না" হলে আগের শিফটের কাউন্টার আপনি নিজে লিখবেন।',yes:"হ্যাঁ, 00 থেকে",no:"না, চলমান",cancel:"বাতিল",verok:"✔ Productivity (E/B) এর সাথে মিলেছে, ব্লো করা সংখ্যা নিশ্চিত।",verbad:"কোনো সংখ্যা ভুল পড়া হতে পারে, মেশিনের সাথে মিলিয়ে নিন।",rowsf:"চেনা সারি",off_ok:"✅ অফলাইনে ব্যবহারের জন্য প্রস্তুত",off_no:"⏳ অফলাইন প্রস্তুত হচ্ছে (একবার ইন্টারনেট চালু রাখুন)",off_x:"অফলাইনের জন্য পেজ https দিয়ে খুলতে হবে",s_up:"উপরের সারি (Preform, Blowed) ফ্রেমে আনুন",s_dn:"নিচে Filler সারি পর্যন্ত ফ্রেমে রাখুন",miss:"ছবিতে পাওয়া যায়নি: ",now:"এখনই পড়ুন",pick:"ছবি তুলুন",gal:"ছবি আপলোড",up:"🖼️ গ্যালারি থেকে আপলোড",close:"বন্ধ",s_start:"ক্যামেরা চালু হচ্ছে…",s_aim:"মনিটরের দিকে তাক করে সাদা বাটন চাপুন",s_load:"রিডার লোড হচ্ছে (প্রথমবার ১০-২০ সেকেন্ড লাগতে পারে)…",s_scan:"স্ক্যান হচ্ছে…",s_hold:"পেয়েছি, স্থির ধরে রাখুন…",s_hard:"পড়তে সমস্যা হচ্ছে। কাছে ও স্থির ধরুন, আলোর ঝিলিক এড়ান।",s_noperm:"ক্যামেরা চালু হয়নি। সাদা বাটন চাপলে ফোনের ক্যামেরা খুলবে।",s_ocr:"রিডার চালু করা যায়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন।",s_none:"কিছু পড়া যায়নি, আবার চেষ্টা করুন।",s_img:"ছবি পড়া হচ্ছে…",s_lock:"নম্বর ধরা পড়েছে, দ্রুত পড়া হচ্ছে…",s_zoom:"স্ক্রিনে জুম করা হচ্ছে…",s_guide:"সংখ্যার কলামটা ফ্রেমের ভেতরে রাখুন, স্ক্রিন যত বেশি সম্ভব ভরে ধরুন।"}};
 function offState(){var e=$("off");if(!e)return;var ok=("serviceWorker" in navigator)&&window.isSecureContext;
  e.textContent=!ok?t("off_x"):(cam.ready&&navigator.serviceWorker.controller?t("off_ok"):t("off_no"))}
 function t(k){return L[lang][k]!=null?L[lang][k]:L.en[k]}
@@ -472,7 +475,7 @@ function topN(m){var a=[];for(var k in m)a.push({v:+k,n:m[k]});a.sort(function(x
 function solveC0(C){var cB=topN(C[2]||{}),cE=topN(C[5]||{}),cP=topN(C[6]||{}),best=null,V={};
  cB.forEach(function(b){cE.forEach(function(e){cP.forEach(function(p){if(b.v>0&&Math.abs(e.v/b.v*100-p.v)<0.0011){var sc=b.n+e.n+p.n;if(!best||sc>best.sc)best={B:b.v,E:e.v,P:p.v,sc:sc}}})})});
  if(best){V.c2=best.B;V.E=best.E;V.P=best.P;V.chk=true;
-  var ta=topN(C[1]||{}),a=ta.filter(function(x){return x.v>=best.B&&x.v<=best.B*1.25});if(a.length&&a[0].n>=2&&(ta.length<2||ta[0].v!==a[0].v||a[0].n>ta[1].n))V.c1=a[0].v;
+  var ta=topN(C[1]||{}),a=ta.filter(function(x){return x.v>=best.B&&x.v<=best.B*1.25});if(a.length===1&&ta.length===1)V.c1=a[0].v;else if(a.length&&a[0].n>=2&&(ta.length<2||ta[0].v!==a[0].v||a[0].n>ta[1].n))V.c1=a[0].v;
   var tf=topN(C[7]||{}),f=tf.filter(function(x){return x.v<=best.E&&x.v>=best.E*.9});if(f.length&&f[0].n>=2&&(tf.length<2||tf[0].v!==f[0].v||f[0].n>tf[1].n))V.c3=f[0].v}
  else{var pk=function(i,min){var a=topN(C[i]||{})[0];return a&&a.n>=min?a.v:null};
   V.c1=pk(1,2);V.c2=pk(2,2);V.c3=pk(7,2);V.E=pk(5,2);V.P=pk(6,2);V.chk=(V.P!=null&&V.E!=null&&V.c2>0)?Math.abs(V.E/V.c2*100-V.P)<0.0011:null}
@@ -540,7 +543,7 @@ async function readPhoto(src,w,h){var g=findRegion(src,w,h),T=[[1100,false,g],[1
  for(var i=0;i<T.length;i++){var fc=frame(src,w,h,T[i][0],T[i][1],T[i][2]),r=parse(await ocrRows(fc));
   if(r.chk===true&&good(r))return r;
   var col=mkCol(r,fc);if(col){for(var vv=0;vv<2;vv++){var r2=await colRead(src,w,h,col,false,vv===1);if(r2&&r2.chk===true&&good(r2))return r2;
-   if(r2&&sc(r2)>sc(r)){K.forEach(function(k){if(r2[k]!=null)r[k]=r2[k]});r.E=r2.E;r.P=r2.P;r.chk=r2.chk}}}
+   if(r2&&r.c1==null&&r2.c1!=null&&r2.chk===true)r.c1=r2.c1;if(r2&&sc(r2)>sc(r)){K.forEach(function(k){if(r2[k]!=null)r[k]=r2[k]});r.E=r2.E;r.P=r2.P;r.chk=r2.chk}}}
   if(!best)best=r;else{var hi=sc(r)>sc(best)?r:best,lo=hi===r?best:r;K.forEach(function(k){if(hi[k]==null&&lo[k]!=null)hi[k]=lo[k]});best=hi}
   if(cnt(best)===3&&best.chk!==false&&good(best))return best}
  return strict(sane(best||{}))}
@@ -621,8 +624,11 @@ function sane(r){var ok=function(a,b){return a!=null&&b!=null&&a>=b&&(a-b)<.2*a}
  delete r.c1;delete r.c2;delete r.c3;return r}
 function pickRes(r){showDet(r);if(K.some(function(k){return r[k]!=null}))accept(r);else $("st").textContent=t("s_none")}
 /* one button opens the in-app camera: shutter and gallery are inside */
-$("camBtn").addEventListener("click",function(){$("s1").hidden=false;$("s2").hidden=true;$("cam").classList.add("on");if($("zero").checked)go(true)});
-function go(z){$("zero").checked=z;calc();$("cam").classList.remove("on");$("file2").click()}
+$("camBtn").addEventListener("click",function(){$("s1").hidden=false;$("s2").hidden=true;$("s3").hidden=true;$("cam").classList.add("on");if($("zero").checked)go(true)});
+function go(z){$("zero").checked=z;calc();$("s1").hidden=true;$("s3").hidden=false}
+$("pickCam").addEventListener("click",function(){$("file1").click()});
+$("pickGal").addEventListener("click",function(){$("file2").click()});
+$("x3").addEventListener("click",stopCam);
 $("yes").addEventListener("click",function(){go(true)});
 $("no").addEventListener("click",function(){go(false)});
 $("x1").addEventListener("click",stopCam);$("x2").addEventListener("click",stopCam);
@@ -637,9 +643,11 @@ $("now").addEventListener("click",async function(){var v=$("vid");
  cam.busy=false;v.play()});
 $("gal").addEventListener("click",function(){$("file2").click()});
 function showShot(f){var im=$("shot");if(im.src)URL.revokeObjectURL(im.src);
- if(f){im.src=URL.createObjectURL(f)}else im.removeAttribute("src");im.style.width="100%";$("shotWrap").hidden=!f}
-$("shot").addEventListener("click",function(e){var im=this,box=$("shotBox"),big=im.style.width==="100%",r=im.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
- im.style.width=big?"300%":"100%";box.scrollLeft=fx*im.offsetWidth-box.clientWidth/2;box.scrollTop=fy*im.offsetHeight-box.clientHeight/2});
+ if(f){im.src=URL.createObjectURL(f);$("big").src=im.src}else{im.removeAttribute("src");$("big").removeAttribute("src")}$("view").hidden=true;$("shotWrap").hidden=!f}
+$("shot").addEventListener("click",function(){$("view").hidden=false;$("big").style.width="100%";$("viewBox").scrollTop=$("viewBox").scrollLeft=0});
+$("viewX").addEventListener("click",function(){$("view").hidden=true});
+$("big").addEventListener("click",function(e){var im=this,box=$("viewBox"),r=im.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
+ im.style.width=im.style.width==="100%"?"300%":"100%";box.scrollLeft=fx*im.offsetWidth-box.clientWidth/2;box.scrollTop=fy*im.offsetHeight-box.clientHeight/2});
 async function readFile(f){if(!f)return;showShot(f);cam.run=false;var m=$("cam").classList.contains("on");
  function S(x){if(m)$("st").textContent=x;else $("camNote").innerHTML='<div class="msg">'+x+'</div>'}
  cam.say=S;S(t("s_img"));
@@ -647,7 +655,7 @@ async function readFile(f){if(!f)return;showShot(f);cam.run=false;var m=$("cam")
   var r=await readPhoto(b,b.width,b.height);if(b.close)b.close();
   if(K.some(function(k){return r[k]!=null})){showDet(r);accept(r)}else S(t("s_none"))}
  catch(e){S(t("s_none"))}}
-function onFile(){var f=this.files[0];this.value="";readFile(f)}
+function onFile(){var f=this.files[0];this.value="";if(f)$("cam").classList.remove("on");readFile(f)}
 $("file1").addEventListener("change",onFile);
 $("file2").addEventListener("change",onFile);
 var root=document.documentElement,tb=$("theme");
