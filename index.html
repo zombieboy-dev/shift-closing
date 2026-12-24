@@ -160,6 +160,17 @@ input[type=text]:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(10,122,
 #cam{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){section{background:var(--page1)}.cbox{background:var(--page1)}}
 </style>
+<style>
+#cam.full{padding:0;align-items:stretch;background:#000}
+#cam.full .cbox{max-width:none;height:100%;border:0;border-radius:0;background:#000;color:#fff;overflow:auto;padding:max(10px,env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom,0px))}
+#cam.full #s2{display:flex;flex-direction:column;min-height:100%}
+#cam.full .vw{flex:1;min-height:45vh}
+#cam.full .vw video{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain}
+#cam.full .hint{color:#bbb}
+#cam .bar{display:flex;justify-content:space-around;align-items:center;padding:8px 0}
+#cam .bar button{width:56px;height:56px;padding:0;border-radius:50%;font-size:24px;color:#fff;background:#222;border:0}
+#cam .bar #now{width:76px;height:76px;background:#fff;border:4px solid #000;box-shadow:0 0 0 4px #fff}
+</style>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"><i class="o1"></i><i class="o2"></i></div>
@@ -179,7 +190,7 @@ input[type=text]:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(10,122,
 
 <section>
 <h2 data-i="cur"></h2>
-<button id="camBtn" class="camBtn" type="button" data-i="cam"></button><button id="upBtn" class="camBtn upBtn" type="button" data-i="up"></button><input type="file" id="file2" accept="image/*" hidden><div id="camNote"></div>
+<button id="camBtn" class="camBtn" type="button" data-i="cam"></button><input type="file" id="file1" accept="image/*" capture="environment" hidden><input type="file" id="file2" accept="image/*" hidden><div id="camNote"></div>
 <label for="c1" data-i="n1"></label><input type="text" id="c1" inputmode="numeric" autocomplete="off">
 <label for="c2" data-i="n2"></label><input type="text" id="c2" inputmode="numeric" autocomplete="off">
 <label for="c3" data-i="n3"></label><input type="text" id="c3" inputmode="numeric" autocomplete="off">
@@ -211,20 +222,19 @@ input[type=text]:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(10,122,
 <input type="file" id="rf" accept=".json,application/json" hidden></section>
 <button id="clear" type="button" data-i="clr"></button>
 <div class="wm">『ᴢᴏᴍʙɪᴇ_ʙᴏʏ』</div>
-<div class="wm" id="off" style="margin-top:0"></div>
 </main>
 <nav class="nav"><button type="button" id="tabC" class="on" data-i="tabC"></button><button type="button" id="tabH" data-i="tabH"></button></nav>
 <div id="cam"><div class="cbox">
 <div id="s1"><b data-i="q"></b><p style="font-size:14px;color:var(--mute)" data-i="qn"></p><div class="row"><button id="yes" type="button" data-i="yes"></button><button id="no" type="button" data-i="no"></button></div><div class="row"><button id="x1" type="button" data-i="cancel"></button></div></div>
-<div id="s2" hidden><div class="row" id="camTools" hidden><button id="torch" type="button" hidden>🔦</button><input id="zoom" type="range" hidden style="flex:3"></div><div class="vw"><video id="vid" playsinline muted></video><i class="ln"></i><i class="guide"></i></div><p class="hint" id="gd" style="margin:6px 0 0"></p><p id="st" style="font-size:14px"></p><div class="det" id="det"></div>
-<div class="row"><button id="now" type="button" data-i="now"></button><button id="x2" type="button" data-i="close"></button></div>
+<div id="s2" hidden><div class="row" id="camTools" hidden><button id="torch" type="button" hidden>🔦</button><input id="zoom" type="range" hidden style="flex:3"></div><div class="vw"><video id="vid" playsinline muted></video><i class="guide"></i></div><p class="hint" id="gd" style="margin:6px 0 0"></p><p id="st" style="font-size:14px"></p><div class="det" id="det"></div>
+<div class="bar"><button id="gal" type="button" aria-label="Gallery">🖼️</button><button id="now" type="button" aria-label="Capture"></button><button id="x2" type="button" aria-label="Close">✕</button></div>
 </div>
 </div></div>
 <script>
 (function(){
 var bn="০১২৩৪৫৬৭৮৯",lang="en",$=function(i){return document.getElementById(i)};
-var L={en:{title:"Shift Closing Report- Blowing",prev:"Previous shift last counters",zero:"Tick if counters start from 00✅",n1:"Preform quantity",n2:"Blowed preform quantity",n3:"Into filler machine bottle quantity",cur:"Our shift last counters",cam:"📷 Read counters with camera",exl:"Extra count (optional, added to all 3 counters)",exc:"Other number",res:"Result",r1:"Blowing Bottle",r2:"Bottle Reject",r3:"Preform Reject",r4:"Preform Used",yl:"Yield",clr:"Clear & new calculation",u:"pcs",ok:"✅ All readings look OK",camok:"📷 Read from camera. Please verify with the machine screen.",prevask:"Enter previous shift counters manually.",q:"Do the counters start from 00?",qn:'If "No", you will enter previous shift counters manually.',yes:"Yes, from 00",no:"No, running",cancel:"Cancel",verok:"✔ Matches Productivity (E/B), so Blowed is verified.",verbad:"A number may be misread, please check against the machine.",rowsf:"Rows recognised",off_ok:"✅ Ready to use offline",off_no:"⏳ Preparing offline mode (keep internet on once)",off_x:"Offline mode needs the page opened over https",s_up:"Bring the upper rows (Preform, Blowed) into view",s_dn:"Keep the rows down to Filler in view",miss:"Not found in the picture: ",now:"Read now",pick:"Take photo",gal:"Upload photo",up:"🖼️ Upload photo to read",close:"Close",s_start:"Starting camera…",s_aim:"Point the camera at the monitor. It scans automatically…",s_load:"Loading reader (first time may take 10–20 sec)…",s_scan:"Scanning…",s_hold:"Found it, hold steady…",s_hard:"Hard to read. Move closer, hold steady, avoid glare.",s_noperm:"Camera did not start (allow permission). Use the Take photo button.",s_ocr:"Reader could not start. Turn on internet and try again.",s_none:"Nothing could be read. Try again.",s_img:"Reading photo…",s_lock:"Locked on the numbers, reading fast…",s_zoom:"Zooming in on the screen…",s_guide:"Keep the number column inside the frame, fill the screen as much as you can."},
-bn:{title:"শিফট ক্লোজিং রিপোর্ট- ব্লোয়িং",prev:"আগের শিফটের শেষ কাউন্টার",zero:"কাউন্টার 00 হলে টিক দিন✅",n1:"প্রিফর্ম সংখ্যা",n2:"ব্লো করা প্রিফর্ম সংখ্যা",n3:"ফিলার মেশিনে ঢোকা বোতল সংখ্যা",cur:"আমাদের শিফটের শেষ কাউন্টার",cam:"📷 ক্যামেরা দিয়ে কাউন্টার পড়ুন",exl:"বাড়তি কাউন্টার (ঐচ্ছিক, ৩টি কাউন্টারেই যুক্ত হবে)",exc:"অন্য সংখ্যা",res:"ফলাফল",r1:"ফিলারে ঢোকা ভালো বোতল",r2:"বোতল রিজেক্ট",r3:"প্রিফর্ম রিজেক্ট",r4:"মোট প্রিফর্ম ব্যবহার",yl:"ইল্ড (Yield)",clr:"সব মুছে নতুন হিসেব",u:"পিস",ok:"✅ সব রিডিং ঠিক আছে",camok:"📷 ক্যামেরা থেকে পড়া হয়েছে। মেশিনের স্ক্রিনের সাথে মিলিয়ে নিন।",prevask:"আগের শিফটের কাউন্টার নিজে লিখুন।",q:"কাউন্টার কি 00 থেকে শুরু হয়েছে?",qn:'"না" হলে আগের শিফটের কাউন্টার আপনি নিজে লিখবেন।',yes:"হ্যাঁ, 00 থেকে",no:"না, চলমান",cancel:"বাতিল",verok:"✔ Productivity (E/B) এর সাথে মিলেছে, ব্লো করা সংখ্যা নিশ্চিত।",verbad:"কোনো সংখ্যা ভুল পড়া হতে পারে, মেশিনের সাথে মিলিয়ে নিন।",rowsf:"চেনা সারি",off_ok:"✅ অফলাইনে ব্যবহারের জন্য প্রস্তুত",off_no:"⏳ অফলাইন প্রস্তুত হচ্ছে (একবার ইন্টারনেট চালু রাখুন)",off_x:"অফলাইনের জন্য পেজ https দিয়ে খুলতে হবে",s_up:"উপরের সারি (Preform, Blowed) ফ্রেমে আনুন",s_dn:"নিচে Filler সারি পর্যন্ত ফ্রেমে রাখুন",miss:"ছবিতে পাওয়া যায়নি: ",now:"এখনই পড়ুন",pick:"ছবি তুলুন",gal:"ছবি আপলোড",up:"🖼️ ছবি আপলোড করে পড়ুন",close:"বন্ধ",s_start:"ক্যামেরা চালু হচ্ছে…",s_aim:"মনিটরের দিকে ক্যামেরা তাক করুন, নিজে নিজে স্ক্যান করবে…",s_load:"রিডার লোড হচ্ছে (প্রথমবার ১০-২০ সেকেন্ড লাগতে পারে)…",s_scan:"স্ক্যান হচ্ছে…",s_hold:"পেয়েছি, স্থির ধরে রাখুন…",s_hard:"পড়তে সমস্যা হচ্ছে। কাছে ও স্থির ধরুন, আলোর ঝিলিক এড়ান।",s_noperm:"ক্যামেরা চালু হয়নি (অনুমতি দিন)। 'ছবি তুলুন' বাটন ব্যবহার করুন।",s_ocr:"রিডার চালু করা যায়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন।",s_none:"কিছু পড়া যায়নি, আবার চেষ্টা করুন।",s_img:"ছবি পড়া হচ্ছে…",s_lock:"নম্বর ধরা পড়েছে, দ্রুত পড়া হচ্ছে…",s_zoom:"স্ক্রিনে জুম করা হচ্ছে…",s_guide:"সংখ্যার কলামটা ফ্রেমের ভেতরে রাখুন, স্ক্রিন যত বেশি সম্ভব ভরে ধরুন।"}};
+var L={en:{title:"Shift Closing Report- Blowing",prev:"Previous shift last counters",zero:"Tick if counters start from 00✅",n1:"Preform quantity",n2:"Blowed preform quantity",n3:"Into filler machine bottle quantity",cur:"Our shift last counters",cam:"📷 Scan counters",exl:"Extra count (optional, added to all 3 counters)",exc:"Other number",res:"Result",r1:"Blowing Bottle",r2:"Bottle Reject",r3:"Preform Reject",r4:"Preform Used",yl:"Yield",clr:"Clear & new calculation",u:"pcs",ok:"✅ All readings look OK",camok:"📷 Read from camera. Please verify with the machine screen.",prevask:"Enter previous shift counters manually.",q:"Do the counters start from 00?",qn:'If "No", you will enter previous shift counters manually.',yes:"Yes, from 00",no:"No, running",cancel:"Cancel",verok:"✔ Matches Productivity (E/B), so Blowed is verified.",verbad:"A number may be misread, please check against the machine.",rowsf:"Rows recognised",off_ok:"✅ Ready to use offline",off_no:"⏳ Preparing offline mode (keep internet on once)",off_x:"Offline mode needs the page opened over https",s_up:"Bring the upper rows (Preform, Blowed) into view",s_dn:"Keep the rows down to Filler in view",miss:"Not found in the picture: ",now:"Read now",pick:"Take photo",gal:"Upload photo",up:"🖼️ Upload from gallery",close:"Close",s_start:"Starting camera…",s_aim:"Point at the monitor and press the white button",s_load:"Loading reader (first time may take 10–20 sec)…",s_scan:"Scanning…",s_hold:"Found it, hold steady…",s_hard:"Hard to read. Move closer, hold steady, avoid glare.",s_noperm:"Camera did not start. The white button opens the phone camera.",s_ocr:"Reader could not start. Turn on internet and try again.",s_none:"Nothing could be read. Try again.",s_img:"Reading photo…",s_lock:"Locked on the numbers, reading fast…",s_zoom:"Zooming in on the screen…",s_guide:"Keep the number column inside the frame, fill the screen as much as you can."},
+bn:{title:"শিফট ক্লোজিং রিপোর্ট- ব্লোয়িং",prev:"আগের শিফটের শেষ কাউন্টার",zero:"কাউন্টার 00 হলে টিক দিন✅",n1:"প্রিফর্ম সংখ্যা",n2:"ব্লো করা প্রিফর্ম সংখ্যা",n3:"ফিলার মেশিনে ঢোকা বোতল সংখ্যা",cur:"আমাদের শিফটের শেষ কাউন্টার",cam:"📷 কাউন্টার স্ক্যান",exl:"বাড়তি কাউন্টার (ঐচ্ছিক, ৩টি কাউন্টারেই যুক্ত হবে)",exc:"অন্য সংখ্যা",res:"ফলাফল",r1:"ফিলারে ঢোকা ভালো বোতল",r2:"বোতল রিজেক্ট",r3:"প্রিফর্ম রিজেক্ট",r4:"মোট প্রিফর্ম ব্যবহার",yl:"ইল্ড (Yield)",clr:"সব মুছে নতুন হিসেব",u:"পিস",ok:"✅ সব রিডিং ঠিক আছে",camok:"📷 ক্যামেরা থেকে পড়া হয়েছে। মেশিনের স্ক্রিনের সাথে মিলিয়ে নিন।",prevask:"আগের শিফটের কাউন্টার নিজে লিখুন।",q:"কাউন্টার কি 00 থেকে শুরু হয়েছে?",qn:'"না" হলে আগের শিফটের কাউন্টার আপনি নিজে লিখবেন।',yes:"হ্যাঁ, 00 থেকে",no:"না, চলমান",cancel:"বাতিল",verok:"✔ Productivity (E/B) এর সাথে মিলেছে, ব্লো করা সংখ্যা নিশ্চিত।",verbad:"কোনো সংখ্যা ভুল পড়া হতে পারে, মেশিনের সাথে মিলিয়ে নিন।",rowsf:"চেনা সারি",off_ok:"✅ অফলাইনে ব্যবহারের জন্য প্রস্তুত",off_no:"⏳ অফলাইন প্রস্তুত হচ্ছে (একবার ইন্টারনেট চালু রাখুন)",off_x:"অফলাইনের জন্য পেজ https দিয়ে খুলতে হবে",s_up:"উপরের সারি (Preform, Blowed) ফ্রেমে আনুন",s_dn:"নিচে Filler সারি পর্যন্ত ফ্রেমে রাখুন",miss:"ছবিতে পাওয়া যায়নি: ",now:"এখনই পড়ুন",pick:"ছবি তুলুন",gal:"ছবি আপলোড",up:"🖼️ গ্যালারি থেকে আপলোড",close:"বন্ধ",s_start:"ক্যামেরা চালু হচ্ছে…",s_aim:"মনিটরের দিকে তাক করে সাদা বাটন চাপুন",s_load:"রিডার লোড হচ্ছে (প্রথমবার ১০-২০ সেকেন্ড লাগতে পারে)…",s_scan:"স্ক্যান হচ্ছে…",s_hold:"পেয়েছি, স্থির ধরে রাখুন…",s_hard:"পড়তে সমস্যা হচ্ছে। কাছে ও স্থির ধরুন, আলোর ঝিলিক এড়ান।",s_noperm:"ক্যামেরা চালু হয়নি। সাদা বাটন চাপলে ফোনের ক্যামেরা খুলবে।",s_ocr:"রিডার চালু করা যায়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন।",s_none:"কিছু পড়া যায়নি, আবার চেষ্টা করুন।",s_img:"ছবি পড়া হচ্ছে…",s_lock:"নম্বর ধরা পড়েছে, দ্রুত পড়া হচ্ছে…",s_zoom:"স্ক্রিনে জুম করা হচ্ছে…",s_guide:"সংখ্যার কলামটা ফ্রেমের ভেতরে রাখুন, স্ক্রিন যত বেশি সম্ভব ভরে ধরুন।"}};
 function offState(){var e=$("off");if(!e)return;var ok=("serviceWorker" in navigator)&&window.isSecureContext;
  e.textContent=!ok?t("off_x"):(cam.ready&&navigator.serviceWorker.controller?t("off_ok"):t("off_no"))}
 function t(k){return L[lang][k]!=null?L[lang][k]:L.en[k]}
@@ -234,11 +244,13 @@ function fmt(n,dec){var s=Number(n).toLocaleString("en-IN",{minimumFractionDigit
 function applyLang(){document.documentElement.lang=lang==="bn"?"bn":"en";
  document.querySelectorAll("[data-i]").forEach(function(e){e.textContent=t(e.getAttribute("data-i"))});
  $("ex").placeholder=t("exc");$("lang").textContent=lang==="bn"?"EN":"বাং";showDet(lastDet||{});offState();calc()}
+var bonus=0,inc={};
+function eff(id){var n=num(id);return n===null||inc[id]?n:n+bonus}
 function calc(){
  var zero=$("zero").checked;document.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("on",norm($("ex").value)===c.getAttribute("data-v"))});
  $("prevBox").style.display=zero?"none":"block";
  var p=zero?[0,0,0]:[num("p1"),num("p2"),num("p3")];
- var c=[num("c1"),num("c2"),num("c3")];
+ var c=[eff("c1"),eff("c2"),eff("c3")];
  var out=$("out"),msg=$("msg");
  if(c.concat(p).some(function(x){return x===null})){out.hidden=true;return}
  out.hidden=false;
@@ -552,8 +564,8 @@ function small(v){var c=cam.sc||(cam.sc=document.createElement("canvas"));c.widt
  for(var i=0;i<g.length;i++)g[i]=(d[i*4]+d[i*4+1]+d[i*4+2])/3;return g}
 function moved(a,b){if(!a||!b||a.length!==b.length)return 99;var z=0;for(var i=0;i<a.length;i++)z+=Math.abs(a[i]-b[i]);return z/a.length}
 async function ocr(cv){var w=await getW();return (await w.recognize(cv,{},{text:true})).data.text}
-function stopCam(){cam.run=false;if(cam.stream){cam.stream.getTracks().forEach(function(x){x.stop()});cam.stream=null}$("cam").classList.remove("on")}
-function accept(r){K.forEach(function(k){if(r[k]!=null)$(k).value=Number(r[k])+bonus});var pe=!$("zero").checked&&!$("p1").value;stopCam();calc();
+function stopCam(){cam.run=false;cam.busy=false;cam.shot=(cam.shot||0)+1;$("cam").classList.remove("full");if(cam.stream){cam.stream.getTracks().forEach(function(x){x.stop()});cam.stream=null}$("cam").classList.remove("on")}
+function accept(r){K.forEach(function(k){if(r[k]!=null){$(k).value=Number(r[k])+bonus;inc[k]=bonus>0}});var pe=!$("zero").checked&&!$("p1").value;stopCam();calc();
  $("camNote").innerHTML='<div class="msg'+(r.chk===false||K.some(function(k){return r[k]==null})?'':' ok')+'">'+t("camok")+(K.some(function(k){return r[k]==null})?"<br>⚠ "+t("miss")+["n1","n2","n3"].filter(function(n,i){return r[K[i]]==null}).map(t).join(", "):"")+(r.chk===false?"<br>⚠ "+t("verbad"):"")+(pe?"<br>"+t("prevask"):"")+"</div>";if(pe)$("p1").focus()}
 function azoom(R,v){if(!R||!cam.zc||(cam.az||0)>=2)return false;var ar=(R.x1-R.x0)*(R.y1-R.y0)/(v.videoWidth*v.videoHeight);if(ar>=.32)return false;
  var cur=cam.zv||cam.zc.min,z=Math.min(cam.zc.max,cur*Math.min(2.2,Math.sqrt(.5/ar)));if(z<=cur*1.15)return false;
@@ -599,10 +611,11 @@ async function loop(){cam.az=0;cam.say=function(x){$("st").textContent=x};cam.ro
   if(!tr)$("st").textContent=(m.c3!=null&&(m.c1==null||m.c2==null))?t("s_up"):(m.c1!=null&&m.c2!=null&&m.c3==null)?t("s_dn"):lk.length?t("s_hold"):t("s_scan")}
  catch(e){$("st").textContent=t("s_ocr")+" ["+(cam.lerr?cam.lerr+" / ":"")+String(e&&e.message||e).slice(0,60)+"]";cam.w=null;cam.pm=null;cam.run=false;return}
  await sleep(10)}}
-async function startCam(){cam.say=function(x){$("st").textContent=x};$("s1").hidden=true;$("s2").hidden=false;showDet({});$("st").textContent=t("s_start");
+async function startCam(){cam.say=function(x){$("st").textContent=x};$("s1").hidden=true;$("s2").hidden=false;showDet({});$("st").textContent=t("s_start");$("cam").classList.add("full");var my=cam.shot=(cam.shot||0)+1;
  try{cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:2560},height:{ideal:1440}},audio:false});
+  if(my!==cam.shot){cam.stream.getTracks().forEach(function(x){x.stop()});cam.stream=null;return}
   camTools();
-  var v=$("vid");v.srcObject=cam.stream;await v.play();$("st").textContent=t("s_aim");$("gd").textContent=t("s_guide");cam.run=true;loop()}
+  var v=$("vid");v.srcObject=cam.stream;await v.play();$("st").textContent=t("s_aim");$("gd").textContent=t("s_guide")}
  catch(e){$("st").textContent=t("s_noperm")}}
 function camTools(){try{var tk=cam.stream.getVideoTracks()[0],cp=tk.getCapabilities?tk.getCapabilities():{},box=$("camTools"),z=$("zoom"),tb=$("torch");
  try{if(cp.focusMode&&cp.focusMode.indexOf("continuous")>=0)tk.applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}
@@ -618,13 +631,22 @@ function sane(r){var ok=function(a,b){return a!=null&&b!=null&&a>=b&&(a-b)<.2*a}
  var best=null;["c1","c2","c3"].forEach(function(k){if(r[k]!=null&&r.chk===false)delete r[k]});
  delete r.c1;delete r.c2;delete r.c3;return r}
 function pickRes(r){showDet(r);if(K.some(function(k){return r[k]!=null}))accept(r);else $("st").textContent=t("s_none")}
-$("camBtn").addEventListener("click",function(){cam.mode="live";$("s1").hidden=false;$("s2").hidden=true;$("cam").classList.add("on")});
-function go(z){$("zero").checked=z;calc();if(cam.mode==="up"){$("cam").classList.remove("on");$("file2").click()}else startCam()}
+/* one button opens the in-app camera: shutter and gallery are inside */
+$("camBtn").addEventListener("click",function(){$("s1").hidden=false;$("s2").hidden=true;$("cam").classList.add("on");if($("zero").checked)go(true)});
+function go(z){$("zero").checked=z;calc();startCam()}
 $("yes").addEventListener("click",function(){go(true)});
 $("no").addEventListener("click",function(){go(false)});
 $("x1").addEventListener("click",stopCam);$("x2").addEventListener("click",stopCam);
-$("now").addEventListener("click",async function(){var v=$("vid");if(!v.videoWidth)return;$("st").textContent=t("s_scan");
- try{pickRes(await readPhoto(v,v.videoWidth,v.videoHeight))}catch(e){$("st").textContent=t("s_ocr")}});
+$("now").addEventListener("click",async function(){var v=$("vid");
+ if(!cam.stream){$("file1").click();return}
+ if(cam.busy||!v.videoWidth)return;cam.busy=true;var my=cam.shot;
+ var c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);v.pause();
+ $("st").textContent=t("s_img");
+ try{var r=await readPhoto(c,c.width,c.height);if(my!==cam.shot)return;
+  if(K.some(function(k){return r[k]!=null})){pickRes(r);return}$("st").textContent=t("s_none")}
+ catch(e){if(my!==cam.shot)return;$("st").textContent=t("s_ocr")}
+ cam.busy=false;v.play()});
+$("gal").addEventListener("click",function(){$("file2").click()});
 async function readFile(f){if(!f)return;cam.run=false;var m=$("cam").classList.contains("on");
  function S(x){if(m)$("st").textContent=x;else $("camNote").innerHTML='<div class="msg">'+x+'</div>'}
  cam.say=S;S(t("s_img"));
@@ -633,7 +655,7 @@ async function readFile(f){if(!f)return;cam.run=false;var m=$("cam").classList.c
   if(K.some(function(k){return r[k]!=null})){showDet(r);accept(r)}else S(t("s_none"))}
  catch(e){S(t("s_none"))}}
 function onFile(){var f=this.files[0];this.value="";readFile(f)}
-$("upBtn").addEventListener("click",function(){cam.mode="up";$("s1").hidden=false;$("s2").hidden=true;$("cam").classList.add("on")});
+$("file1").addEventListener("change",onFile);
 $("file2").addEventListener("change",onFile);
 var root=document.documentElement,tb=$("theme");
 var SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
@@ -654,7 +676,7 @@ setTimeout(function(){try{getW().then(offState).catch(function(){cam.w=null;offS
 var X={en:{tabC:"🧮 Calculate",tabH:"🕘 History",hist:"Saved reports",save:"💾 Save to history",shiftL:"Shift",nameL:"Operator name (optional)",noteL:"Note (optional)",saved:"✅ Saved to history",autoNote:"Previous counters filled from last saved report (%s)",r7:"7 days",r30:"30 days",rall:"All",rep:"Reports",avgY:"Avg yield",totG:"Good bottles",empty:"No saved reports yet. Calculate a shift and tap Save to history.",del:"Delete",sure:"Tap again",cpy:"Copy",copied:"Copied",bak:"Backup",rest:"Restore",rok:"Restored: %s reports",rbad:"Not a valid backup file"},
 bn:{tabC:"🧮 হিসাব",tabH:"🕘 হিস্ট্রি",hist:"সেভ করা রিপোর্ট",save:"💾 হিস্ট্রিতে সেভ করুন",shiftL:"শিফট",nameL:"অপারেটরের নাম (ঐচ্ছিক)",noteL:"নোট (ঐচ্ছিক)",saved:"✅ হিস্ট্রিতে সেভ হয়েছে",autoNote:"আগের শিফটের কাউন্টার সর্বশেষ সেভ করা রিপোর্ট থেকে বসানো হয়েছে (%s)",r7:"৭ দিন",r30:"৩০ দিন",rall:"সব",rep:"রিপোর্ট",avgY:"গড় ইল্ড",totG:"ভালো বোতল",empty:"এখনো কোনো রিপোর্ট সেভ হয়নি। হিসাবের পর \"হিস্ট্রিতে সেভ করুন\" চাপুন।",del:"মুছুন",sure:"আবার চাপুন",cpy:"কপি",copied:"কপি হয়েছে",bak:"ব্যাকআপ",rest:"রিস্টোর",rok:"রিস্টোর হয়েছে: %s টি",rbad:"ব্যাকআপ ফাইলটি ঠিক নয়"}};
 Object.keys(X.en).forEach(function(k){L.en[k]=X.en[k];L.bn[k]=X.bn[k]});
-var HK="sc-hist",bonus=0,hist=[],shift="",rng=7,saved=false;
+var HK="sc-hist",hist=[],shift="",rng=7,saved=false;
 function ld(){try{var a=JSON.parse(localStorage.getItem(HK)||"[]");hist=Array.isArray(a)?a:[]}catch(e){hist=[]}}
 function hSave(){try{localStorage.setItem(HK,JSON.stringify(hist.slice(0,500)))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -667,7 +689,7 @@ document.querySelectorAll("#savePanel .sb").forEach(function(b){b.addEventListen
 function unsave(){saved=false;$("saveMsg").innerHTML="";paint()}
 ["p1","p2","p3","c1","c2","c3","ex","zero"].forEach(function(i){$(i).addEventListener("input",unsave);$(i).addEventListener("change",unsave)});
 $("saveBtn").addEventListener("click",function(){if(saved||$("yield").textContent==="–")return;
- var z=$("zero").checked,p=z?[0,0,0]:[num("p1"),num("p2"),num("p3")],c=[num("c1"),num("c2"),num("c3")],x=bonus;
+ var z=$("zero").checked,p=z?[0,0,0]:[num("p1"),num("p2"),num("p3")],c=[eff("c1"),eff("c2"),eff("c3")],x=bonus;
  if(c.concat(p).some(function(v){return v===null}))return;
  var d0=c[0]-p[0],d1=c[1]-p[1],d2=c[2]-p[2];if(!(d0>0))return;
  hist.unshift({id:Date.now(),t:Date.now(),s:shift,o:$("opt").value.trim().slice(0,120),z:z,p:p,c:c,e:x,u:d0,b:d1,g:d2,pw:d0-d1,bw:d1-d2,pp:(d0-d1)/d0*100,bp:d1?(d1-d2)/d1*100:0,y:d2/d0*100,w:!!$("msg").querySelector(".err")});
@@ -676,7 +698,7 @@ $("saveBtn").addEventListener("click",function(){if(saved||$("yield").textConten
 function pre(){var an=$("autoNote");an.textContent="";
  if(!hist.length||$("zero").checked||$("p1").value||$("p2").value||$("p3").value)return;
  var h=hist[0];["p1","p2","p3"].forEach(function(id,i){$(id).value=h.c[i]});an.dataset.t=h.t;an.textContent=t("autoNote").replace("%s",dstr(h.t));calc()}
-$("clear").addEventListener("click",function(){saved=false;bonus=0;exInfo();$("saveMsg").innerHTML="";pre();paint()});
+$("clear").addEventListener("click",function(){saved=false;bonus=0;inc={};exInfo();$("saveMsg").innerHTML="";pre();paint()});
 function rep(h){var u=" "+t("u");return t("title")+"\n"+dstr(h.t)+(h.s?" | "+t("shiftL")+" "+h.s:"")+"\n"+t("r1")+": "+fmt(h.g)+u+"\n"+t("r2")+": "+fmt(h.bw)+u+" ("+fmt(h.bp,2)+"%)\n"+t("r3")+": "+fmt(h.pw)+u+" ("+fmt(h.pp,2)+"%)\n"+t("r4")+": "+fmt(h.u)+u+"\n"+t("yl")+": "+fmt(h.y,2)+"%"+(h.o?"\n"+h.o:"")}
 function cp(s,b){function done(){b.textContent=t("copied");setTimeout(function(){b.textContent=t("cpy")},1300)}
  function fb(){var a=document.createElement("textarea");a.value=s;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){}a.remove()}
@@ -713,12 +735,15 @@ $("lang").addEventListener("click",function(){exInfo();var an=$("autoNote");if(a
 ld();try{var ss=localStorage.getItem("sc-shift");setShift(ss||"")}catch(e){}
 L.en.exAdd="Add";L.bn.exAdd="যোগ করুন";L.en.exInfo="Extra added to all 3 counters: +%s";L.bn.exInfo="৩টি কাউন্টারেই বাড়তি যোগ হয়েছে: +%s";L.en.exUndo="Undo";L.bn.exUndo="বাতিল";
 var C3=["c1","c2","c3"];
+/* a number typed after the extra was chosen gets it once, when typing is finished */
+C3.forEach(function(id){$(id).addEventListener("input",function(){if(num(id)===null)inc[id]=false});
+ $(id).addEventListener("change",function(){var n=num(id);if(bonus&&n!==null&&!inc[id]){$(id).value=n+bonus;inc[id]=true;calc()}})});
 function exInfo(){$("exInfo").innerHTML=bonus?'<div class="msg ok" style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>'+t("exInfo").replace("%s",fmt(bonus))+'</span><button type="button" id="exUndo" class="mini">'+t("exUndo")+"</button></div>":""}
-function addEx(v){v=+v;if(!(v>0))return;var dl=v-bonus;C3.forEach(function(id){var n=num(id);if(n!==null)$(id).value=Math.max(0,n+dl)});bonus=v;unsave();exInfo();calc()}
+function addEx(v){v=+v;if(!(v>0))return;C3.forEach(function(id){var n=eff(id);if(n!==null){$(id).value=Math.max(0,n-bonus+v);inc[id]=true}});bonus=v;unsave();exInfo();calc()}
 document.querySelectorAll(".chip").forEach(function(c){c.addEventListener("click",function(){addEx(c.getAttribute("data-v"))})});
 $("exAdd").addEventListener("click",function(){addEx(norm($("ex").value));$("ex").value="";calc()});
 $("ex").addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();$("exAdd").click()}});
-$("exInfo").addEventListener("click",function(ev){if(ev.target.id!=="exUndo")return;C3.forEach(function(id){var n=num(id);if(n!==null)$(id).value=Math.max(0,n-bonus)});bonus=0;unsave();exInfo();calc()});
+$("exInfo").addEventListener("click",function(ev){if(ev.target.id!=="exUndo")return;C3.forEach(function(id){var n=num(id);if(n!==null&&inc[id])$(id).value=Math.max(0,n-bonus)});bonus=0;inc={};unsave();exInfo();calc()});
 pre();applyLang();paint();exInfo();
 })();
 </script>
