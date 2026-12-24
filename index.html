@@ -161,6 +161,66 @@ input[type=text]:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(10,122,
 #cam{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){section{background:var(--page1)}.cbox{background:var(--page1)}}
 </style>
+<style>/* history is switched off for now */
+#lgnav,.nav,#histView,#savePanel{display:none!important}
+body{padding-bottom:16px}</style>
+<style>
+/* compact sizes, original blue theme */
+.bgfx{display:block}
+body{padding:10px 10px 16px}
+.top{margin:0 0 8px}
+h1{font-size:17px}
+h2{font-size:14px;margin:0 0 4px}
+#theme,#lang{width:auto;min-width:36px;height:36px}
+section{padding:10px;margin-bottom:8px}
+label{font-size:13px;margin:4px 0 2px}
+input[type=text]{font-size:16px;padding:6px 10px}
+.camBtn{padding:9px;font-size:15px}
+.chips{margin:4px 0}
+.chip{padding:5px}
+#clear{padding:9px}
+td,table td{padding:5px 2px;font-size:14px}
+.yield{padding:8px;margin-top:8px}
+.yield b{font-size:34px}
+.msg{padding:7px 9px;font-size:13px}
+</style>
+<style>
+/* counter fields: label left, small box right (room for a crore) */
+label[for=p1],label[for=p2],label[for=p3],label[for=c1],label[for=c2],label[for=c3]{display:inline-block;vertical-align:middle;width:calc(100% - 138px);margin:3px 8px 3px 0;line-height:1.25}
+#p1,#p2,#p3,#c1,#c2,#c3{display:inline-block;vertical-align:middle;width:130px;margin:3px 0;padding:4px 8px;font-size:16px;text-align:right}
+</style>
+<style>
+/* everything rounded */
+:root input[type=text]{border-radius:99px}
+:root .camBtn,:root .chip,:root .sb,:root .mini,:root #clear,:root .cbox .row button{border-radius:99px}
+:root section,:root .cbox{border-radius:22px}
+:root .yield,:root .msg,:root #shotBox{border-radius:18px}
+</style>
+<style>
+/* professional slate + teal */
+:root:root:root:root{--page1:#f3f5f8;--page2:#f3f5f8;--bg:#f3f5f8;--card:#ffffff;--pop:#ffffff;--in:#f8fafc;--ink:#152033;--mute:#526077;--line:#e2e8f0;--gb:#dbe2ea;--acc:#0f766e;--g2:#0f766e;--on:#ffffff;--acc2:#e6f4f2;--ok:#15803d;--amb:#b45309;--bad:#b91c1c;--warn:#fef3c7;--sh:0 1px 3px rgba(15,23,42,.08)}
+:root:root:root:root[data-theme="light"]{--page1:#f3f5f8;--page2:#f3f5f8;--bg:#f3f5f8;--card:#ffffff;--pop:#ffffff;--in:#f8fafc;--ink:#152033;--mute:#526077;--line:#e2e8f0;--gb:#dbe2ea;--acc:#0f766e;--g2:#0f766e;--on:#ffffff;--acc2:#e6f4f2;--ok:#15803d;--amb:#b45309;--bad:#b91c1c;--warn:#fef3c7;--sh:0 1px 3px rgba(15,23,42,.08)}
+@media (prefers-color-scheme:dark){:root:root:root:root:not([data-theme="light"]){--page1:#0e131b;--page2:#0e131b;--bg:#0e131b;--card:#171e29;--pop:#171e29;--in:#111721;--ink:#e8edf4;--mute:#9aa8bc;--line:#273142;--gb:#2b3648;--acc:#2dd4bf;--g2:#2dd4bf;--on:#06231f;--acc2:#12302e;--ok:#4ade80;--amb:#fbbf24;--bad:#f87171;--warn:#2d2412;--sh:0 2px 8px rgba(0,0,0,.35);color-scheme:dark}}
+:root:root:root:root[data-theme="dark"]{--page1:#0e131b;--page2:#0e131b;--bg:#0e131b;--card:#171e29;--pop:#171e29;--in:#111721;--ink:#e8edf4;--mute:#9aa8bc;--line:#273142;--gb:#2b3648;--acc:#2dd4bf;--g2:#2dd4bf;--on:#06231f;--acc2:#12302e;--ok:#4ade80;--amb:#fbbf24;--bad:#f87171;--warn:#2d2412;--sh:0 2px 8px rgba(0,0,0,.35);color-scheme:dark}
+.bgfx{display:none}
+body{background:var(--bg)}
+h1{background:none;color:var(--ink)}
+section{background:var(--card);border:1px solid var(--gb);box-shadow:var(--sh);-webkit-backdrop-filter:none;backdrop-filter:none}
+h2{color:var(--acc)}
+:root input[type=text]{background:var(--in);border:1px solid var(--gb);box-shadow:none}
+:root input[type=text]:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc2)}
+:root .camBtn{background:var(--acc);color:var(--on);border:1px solid var(--acc);box-shadow:none}
+:root .chip,:root #clear,:root #theme,:root #lang,:root .mini{background:var(--card);color:var(--ink);border:1px solid var(--gb);box-shadow:var(--sh)}
+:root .chip.on,:root .exrow .sb{background:var(--acc);color:var(--on);border-color:var(--acc)}
+:root .cbox{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+</style>
+<style>
+label[for=c1],label[for=c2],label[for=c3]{width:calc(100% - 158px)}
+.cw{position:relative;display:inline-block;vertical-align:middle;width:150px}
+.cw #c1,.cw #c2,.cw #c3{width:100%}
+.cw small{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:700;color:var(--acc);pointer-events:none}
+.cw input::placeholder{color:var(--mute);opacity:.5;font-weight:400}
+</style>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"><i class="o1"></i><i class="o2"></i></div>
@@ -227,18 +287,24 @@ input[type=text]:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(10,122,
 var bn="০১২৩৪৫৬৭৮৯",lang="en",$=function(i){return document.getElementById(i)};
 var L={en:{title:"Shift Closing Report- Blowing",prev:"Previous shift last counters",zero:"Tick if counters start from 00✅",n1:"Preform quantity",n2:"Blowed preform quantity",n3:"Into filler machine bottle quantity",cur:"Our shift last counters",shotL:"Tap the photo to check the numbers",pCam:"📷 Camera",pGal:"🖼️ Gallery",cam:"📷 Scan counters",exl:"Extra count (optional, added to all 3 counters)",exc:"Other number",res:"Result",r1:"Blowing Bottle",r2:"Bottle Reject",r3:"Preform Reject",r4:"Preform Used",yl:"Yield",clr:"Clear & new calculation",u:"pcs",ok:"✅ All readings look OK",camok:"📷 Read from camera. Please verify with the machine screen.",prevask:"Enter previous shift counters manually.",q:"Do the counters start from 00?",qn:'If "No", you will enter previous shift counters manually.',yes:"Yes, from 00",no:"No, running",cancel:"Cancel",verok:"✔ Matches Productivity (E/B), so Blowed is verified.",verbad:"A number may be misread, please check against the machine.",rowsf:"Rows recognised",off_ok:"✅ Ready to use offline",off_no:"⏳ Preparing offline mode (keep internet on once)",off_x:"Offline mode needs the page opened over https",s_up:"Bring the upper rows (Preform, Blowed) into view",s_dn:"Keep the rows down to Filler in view",miss:"Not found in the picture: ",now:"Read now",pick:"Take photo",gal:"Upload photo",up:"🖼️ Upload from gallery",close:"Close",s_start:"Starting camera…",s_aim:"Point at the monitor and press the white button",s_load:"Loading reader (first time may take 10–20 sec)…",s_scan:"Scanning…",s_hold:"Found it, hold steady…",s_hard:"Hard to read. Move closer, hold steady, avoid glare.",s_noperm:"Camera did not start. The white button opens the phone camera.",s_ocr:"Reader could not start. Turn on internet and try again.",s_none:"Nothing could be read. Try again.",s_img:"Reading photo…",s_lock:"Locked on the numbers, reading fast…",s_zoom:"Zooming in on the screen…",s_guide:"Keep the number column inside the frame, fill the screen as much as you can."},
 bn:{title:"শিফট ক্লোজিং রিপোর্ট- ব্লোয়িং",prev:"আগের শিফটের শেষ কাউন্টার",zero:"কাউন্টার 00 হলে টিক দিন✅",n1:"প্রিফর্ম সংখ্যা",n2:"ব্লো করা প্রিফর্ম সংখ্যা",n3:"ফিলার মেশিনে ঢোকা বোতল সংখ্যা",cur:"আমাদের শিফটের শেষ কাউন্টার",shotL:"সংখ্যা মেলাতে ছবিতে চাপুন",pCam:"📷 ক্যামেরা",pGal:"🖼️ গ্যালারি",cam:"📷 কাউন্টার স্ক্যান",exl:"বাড়তি কাউন্টার (ঐচ্ছিক, ৩টি কাউন্টারেই যুক্ত হবে)",exc:"অন্য সংখ্যা",res:"ফলাফল",r1:"ফিলারে ঢোকা ভালো বোতল",r2:"বোতল রিজেক্ট",r3:"প্রিফর্ম রিজেক্ট",r4:"মোট প্রিফর্ম ব্যবহার",yl:"ইল্ড (Yield)",clr:"সব মুছে নতুন হিসেব",u:"পিস",ok:"✅ সব রিডিং ঠিক আছে",camok:"📷 ক্যামেরা থেকে পড়া হয়েছে। মেশিনের স্ক্রিনের সাথে মিলিয়ে নিন।",prevask:"আগের শিফটের কাউন্টার নিজে লিখুন।",q:"কাউন্টার কি 00 থেকে শুরু হয়েছে?",qn:'"না" হলে আগের শিফটের কাউন্টার আপনি নিজে লিখবেন।',yes:"হ্যাঁ, 00 থেকে",no:"না, চলমান",cancel:"বাতিল",verok:"✔ Productivity (E/B) এর সাথে মিলেছে, ব্লো করা সংখ্যা নিশ্চিত।",verbad:"কোনো সংখ্যা ভুল পড়া হতে পারে, মেশিনের সাথে মিলিয়ে নিন।",rowsf:"চেনা সারি",off_ok:"✅ অফলাইনে ব্যবহারের জন্য প্রস্তুত",off_no:"⏳ অফলাইন প্রস্তুত হচ্ছে (একবার ইন্টারনেট চালু রাখুন)",off_x:"অফলাইনের জন্য পেজ https দিয়ে খুলতে হবে",s_up:"উপরের সারি (Preform, Blowed) ফ্রেমে আনুন",s_dn:"নিচে Filler সারি পর্যন্ত ফ্রেমে রাখুন",miss:"ছবিতে পাওয়া যায়নি: ",now:"এখনই পড়ুন",pick:"ছবি তুলুন",gal:"ছবি আপলোড",up:"🖼️ গ্যালারি থেকে আপলোড",close:"বন্ধ",s_start:"ক্যামেরা চালু হচ্ছে…",s_aim:"মনিটরের দিকে তাক করে সাদা বাটন চাপুন",s_load:"রিডার লোড হচ্ছে (প্রথমবার ১০-২০ সেকেন্ড লাগতে পারে)…",s_scan:"স্ক্যান হচ্ছে…",s_hold:"পেয়েছি, স্থির ধরে রাখুন…",s_hard:"পড়তে সমস্যা হচ্ছে। কাছে ও স্থির ধরুন, আলোর ঝিলিক এড়ান।",s_noperm:"ক্যামেরা চালু হয়নি। সাদা বাটন চাপলে ফোনের ক্যামেরা খুলবে।",s_ocr:"রিডার চালু করা যায়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন।",s_none:"কিছু পড়া যায়নি, আবার চেষ্টা করুন।",s_img:"ছবি পড়া হচ্ছে…",s_lock:"নম্বর ধরা পড়েছে, দ্রুত পড়া হচ্ছে…",s_zoom:"স্ক্রিনে জুম করা হচ্ছে…",s_guide:"সংখ্যার কলামটা ফ্রেমের ভেতরে রাখুন, স্ক্রিন যত বেশি সম্ভব ভরে ধরুন।"}};
+["n1","n2","n3","res","r1","r2","r3","r4","yl","u"].forEach(function(k){L.bn[k]=L.en[k]});
 function offState(){var e=$("off");if(!e)return;var ok=("serviceWorker" in navigator)&&window.isSecureContext;
  e.textContent=!ok?t("off_x"):(cam.ready&&navigator.serviceWorker.controller?t("off_ok"):t("off_no"))}
 function t(k){return L[lang][k]!=null?L[lang][k]:L.en[k]}
 function norm(s){return String(s).replace(/[০-৯]/g,function(d){return bn.indexOf(d)}).replace(/[^0-9.]/g,"")}
 function num(id){var v=norm($(id).value);return v===""?null:parseFloat(v)}
-function fmt(n,dec){var s=Number(n).toLocaleString("en-IN",{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0});return lang==="bn"?s.replace(/[0-9]/g,function(d){return bn[d]}):s}
+function fmt(n,dec){var s=Number(n).toLocaleString("en-IN",{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0});return s}
 function applyLang(){document.documentElement.lang=lang==="bn"?"bn":"en";
  document.querySelectorAll("[data-i]").forEach(function(e){e.textContent=t(e.getAttribute("data-i"))});
- $("ex").placeholder=t("exc");$("lang").textContent=lang==="bn"?"EN":"বাং";showDet(lastDet||{});offState();calc()}
+ $("ex").placeholder=t("exc");document.title=t("title");document.querySelectorAll(".chip").forEach(function(c){c.textContent="+"+fmt(+c.getAttribute("data-v"))});if(cam.noteFn)cam.noteFn();$("lang").textContent=lang==="bn"?"EN":"বাং";showDet(lastDet||{});offState();calc()}
 var bonus=0,inc={};
 function eff(id){var n=num(id);return n===null||inc[id]?n:n+bonus}
+/* faded "+extra" in an empty box, small "+extra" tag beside an added counter */
+function markEx(){["c1","c2","c3"].forEach(function(id){var el=$(id),w=el.parentNode;
+ if(w.className!=="cw"){w=document.createElement("span");w.className="cw";el.parentNode.insertBefore(w,el);w.appendChild(el);w.appendChild(document.createElement("small"))}
+ var x=bonus?"+"+fmt(bonus):"";el.placeholder=x;w.lastChild.textContent=el.value&&inc[id]?x:""})}
 function calc(){
+ markEx();
  var zero=$("zero").checked;document.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("on",norm($("ex").value)===c.getAttribute("data-v"))});
  $("prevBox").style.display=zero?"none":"block";
  var p=zero?[0,0,0]:[num("p1"),num("p2"),num("p3")];
@@ -246,48 +312,36 @@ function calc(){
  var out=$("out"),msg=$("msg");
  if(c.concat(p).some(function(x){return x===null})){out.hidden=true;return}
  out.hidden=false;
- var N=["Preform quantity","Blowed preform quantity","Into filler machine bottle quantity"];
- var d=[c[0]-p[0],c[1]-p[1],c[2]-p[2]];
- var probs=[];
- function P(t,body,fix){probs.push('<div class="msg err"><b>'+t+'</b>'+body+'<span class="fix">করণীয়: '+fix+'</span></div>')}
- var neg=false;
- if(!zero){
-  if(p[0]<p[1])P("আগের শিফটের রিডিংয়ে সমস্যা","আগের শিফটে Preform ("+fmt(p[0])+") Blowed ("+fmt(p[1])+") এর চেয়ে ছোট, যা হতে পারে না।","আগের শিফটের Preform ও Blowed কাউন্টার আবার মিলিয়ে ঠিক করুন।");
-  if(p[1]<p[2])P("আগের শিফটের রিডিংয়ে সমস্যা","আগের শিফটে Blowed ("+fmt(p[1])+") Filler bottle ("+fmt(p[2])+") এর চেয়ে ছোট, যা হতে পারে না।","আগের শিফটের Blowed ও Filler bottle কাউন্টার আবার মিলিয়ে ঠিক করুন।");
+ function T(b,e){return lang==="bn"?b:e}
+ function B(x){return '<b class="in">'+x+'</b>'}
+ var N=[t("n1"),t("n2"),t("n3")],d=[c[0]-p[0],c[1]-p[1],c[2]-p[2]],probs=[];
+ function P(h,body,fix){probs.push('<div class="msg err"><b>'+h+'</b>'+body+'<span class="fix">'+T("করণীয়: ","What to do: ")+fix+'</span></div>')}
+ var neg=false,PF="Preform",BL="Blowed",FL="Filler",f=fmt;
+ if(!zero){var PH=T("আগের শিফটের রিডিংয়ে সমস্যা","Problem in previous shift readings");
+  if(p[1]-p[0]>50)P(PH,T("আগের শিফটে Preform ("+f(p[0])+") Blowed ("+f(p[1])+") এর চেয়ে ছোট, যা হতে পারে না।","Previous Preform ("+f(p[0])+") is smaller than Blowed ("+f(p[1])+"), which is not possible."),T("আগের শিফটের Preform ও Blowed কাউন্টার আবার মিলিয়ে ঠিক করুন।","Check the previous Preform and Blowed counters again."));
+  if(p[1]<p[2])P(PH,T("আগের শিফটে Blowed ("+f(p[1])+") Filler bottle ("+f(p[2])+") এর চেয়ে ছোট, যা হতে পারে না।","Previous Blowed ("+f(p[1])+") is smaller than Filler bottle ("+f(p[2])+"), which is not possible."),T("আগের শিফটের Blowed ও Filler bottle কাউন্টার আবার মিলিয়ে ঠিক করুন।","Check the previous Blowed and Filler counters again."));
  }
- for(var i=0;i<3;i++){
-  if(d[i]<0){neg=true;
-   P(N[i]+" কাউন্টারে সমস্যা","এখনকার রিডিং ("+fmt(c[i])+") আগের রিডিং ("+fmt(p[i])+") এর চেয়ে ছোট।","মেশিনের কাউন্টার আবার দেখে এখনকার রিডিং ঠিক করুন (কোনো ডিজিট বাদ পড়ল কিনা দেখুন)। কাউন্টার ০ থেকে শুরু হয়ে থাকলে উপরের টিক দিন। আগের শিফটের রিডিং ভুল হলে সেটা ঠিক করুন।");
-  }
- }
+ for(var i=0;i<3;i++)if(d[i]<0){neg=true;
+  P(T(N[i]+" কাউন্টারে সমস্যা","Problem in "+N[i]),T("এখনকার রিডিং ("+f(c[i])+") আগের রিডিং ("+f(p[i])+") এর চেয়ে ছোট।","Current reading ("+f(c[i])+") is smaller than the previous reading ("+f(p[i])+")."),T("মেশিন দেখে রিডিং ঠিক করুন (কোনো ডিজিট বাদ পড়ল কিনা দেখুন)। কাউন্টার ০ থেকে শুরু হলে উপরের টিক দিন।","Check the machine for a missed digit. If counters started from 0, tick the box above."))}
  if(!neg){
-  var v12=d[0]<d[1],v23=d[1]<d[2];
-  if(v12&&v23){
-   P("কাউন্টারে গরমিল: Preform বা Filler","এই শিফটে Preform "+fmt(d[0])+", Blowed "+fmt(d[1])+", Filler bottle "+fmt(d[2])+" হয়েছে। অথচ Preform ≥ Blowed ≥ Filler bottle হওয়ার কথা।<br>সম্ভাব্য ভুল: <b class=\"in\">Preform quantity</b> (খুব ছোট লেখা) অথবা <b class=\"in\">Into filler machine bottle quantity</b> (খুব বড় লেখা)। Blowed ঠিক আছে বলে মনে হয়।","মেশিন দেখে Preform এর এখনকার রিডিং অন্তত "+fmt(p[0]+d[2])+" আছে কিনা দেখুন। ঠিক থাকলে Filler এর এখনকার রিডিং সর্বোচ্চ "+fmt(p[2]+d[0])+" হওয়ার কথা, সেটা মিলিয়ে নিন।");
-  }else if(v12){
-   if(d[2]>d[0]){
-    P("কাউন্টারে সমস্যা: Preform quantity","এই শিফটে Preform "+fmt(d[0])+" কিন্তু Blowed "+fmt(d[1])+" ও Filler bottle "+fmt(d[2])+" — প্রিফর্ম ঢোকার চেয়ে বেশি ব্লো বা ফিলার হওয়া সম্ভব নয়।<br>সম্ভাব্য ভুল: <b class=\"in\">Preform quantity</b> এখনকার রিডিং খুব ছোট লেখা হয়েছে।","মেশিন দেখে Preform এর এখনকার রিডিং আবার লিখুন। এটা অন্তত "+fmt(p[0]+d[1])+" হওয়ার কথা। Preform ঠিক থাকলে Blowed ও Filler দুটোই বেশি লেখা হয়েছে কিনা দেখুন।");
-   }else{
-    P("কাউন্টারে সমস্যা: Blowed preform quantity","এই শিফটে Preform "+fmt(d[0])+" কিন্তু Blowed "+fmt(d[1])+" — ঢোকার চেয়ে বেশি ব্লো হওয়া সম্ভব নয়।<br>সম্ভাব্য ভুল: <b class=\"in\">Blowed preform quantity</b> এখনকার রিডিং বেশি লেখা হয়েছে।","মেশিন দেখে Blowed এর এখনকার রিডিং আবার লিখুন। এটা সর্বোচ্চ "+fmt(p[1]+d[0])+" হওয়ার কথা। Blowed ঠিক থাকলে Preform এর রিডিং ছোট লেখা হয়েছে কিনা দেখুন।");
-   }
-  }else if(v23){
-   if(d[2]>d[0]){
-    P("কাউন্টারে সমস্যা: Into filler machine bottle quantity","এই শিফটে Blowed "+fmt(d[1])+" কিন্তু Filler এ "+fmt(d[2])+" বোতল ঢুকেছে — ব্লো হওয়ার চেয়ে বেশি বোতল ফিলারে ঢোকা সম্ভব নয়।<br>সম্ভাব্য ভুল: <b class=\"in\">Into filler machine bottle quantity</b> এখনকার রিডিং বেশি লেখা হয়েছে।","মেশিন দেখে Filler এর এখনকার রিডিং আবার লিখুন। এটা সর্বোচ্চ "+fmt(p[2]+d[1])+" হওয়ার কথা।");
-   }else{
-    P("কাউন্টারে সমস্যা: Blowed preform quantity","এই শিফটে Blowed "+fmt(d[1])+" কিন্তু Filler এ "+fmt(d[2])+" বোতল ঢুকেছে — ব্লো হওয়ার চেয়ে বেশি বোতল ফিলারে ঢোকা সম্ভব নয়।<br>সম্ভাব্য ভুল: <b class=\"in\">Blowed preform quantity</b> এখনকার রিডিং ছোট লেখা হয়েছে।","মেশিন দেখে Blowed এর এখনকার রিডিং আবার লিখুন। এটা অন্তত "+fmt(p[1]+d[2])+" হওয়ার কথা। Blowed ঠিক থাকলে Filler এর রিডিং বেশি লেখা হয়েছে কিনা দেখুন।");
-   }
-  }
+  var v12=d[1]-d[0]>50,v23=d[1]<d[2],CP=T("কাউন্টারে সমস্যা: ","Counter problem: ");
+  var sum=T("এই শিফটে Preform "+f(d[0])+", Blowed "+f(d[1])+", Filler bottle "+f(d[2])+"। ","This shift: Preform "+f(d[0])+", Blowed "+f(d[1])+", Filler bottle "+f(d[2])+". ");
+  var who=function(x){return T("<br>সম্ভাব্য ভুল: ","<br>Likely wrong: ")+x};
+  var see=function(n,cmp,v){return T("মেশিন দেখে "+n+" এর এখনকার রিডিং আবার লিখুন। এটা "+(cmp?"অন্তত ":"সর্বোচ্চ ")+f(v)+" হওয়ার কথা।","Re-enter the current "+n+" reading from the machine. It should be "+(cmp?"at least ":"at most ")+f(v)+".")};
+  if(v12&&v23)P(T("কাউন্টারে গরমিল: Preform বা Filler","Mismatch: Preform or Filler"),sum+who(B(N[0])+T(" (খুব ছোট) অথবা "," (too small) or ")+B(N[2])+T(" (খুব বড়)।"," (too big).")),see(PF,true,p[0]+d[2])+" "+see(FL,false,p[2]+d[0]));
+  else if(v12){if(d[2]>d[0])P(CP+N[0],sum+who(B(N[0])),see(PF,true,p[0]+d[1]));else P(CP+N[1],sum+who(B(N[1])),see(BL,false,p[1]+d[0]))}
+  else if(v23){if(d[2]>d[0])P(CP+N[2],sum+who(B(N[2])),see(FL,false,p[2]+d[1]));else P(CP+N[1],sum+who(B(N[1])),see(BL,true,p[1]+d[2]))}
  }
- if(!probs.length&&d[0]===0)P("এই শিফটে Preform ০","Preform এর এখনকার ও আগের রিডিং একই, তাই Yield বের করা যাচ্ছে না।","Preform এর এখনকার রিডিং আবার দেখে লিখুন।");
+ if(!probs.length&&d[0]===0)P(T("এই শিফটে Preform ০","Preform is 0 this shift"),T("এখনকার ও আগের রিডিং একই, তাই Yield বের করা যাচ্ছে না।","Current and previous readings are the same, so yield cannot be calculated."),T("Preform এর এখনকার রিডিং আবার দেখে লিখুন।","Check the current Preform reading."));
  if(probs.length){
   msg.innerHTML=probs.join("");
   ["yield","good","tot","pw","bw"].forEach(function(i){$(i).textContent="–"});
   return;
  }
   var e=bonus;
- var pw=d[0]-d[1],bw=d[1]-d[2],pp=pw/d[0]*100,bp=d[1]?bw/d[1]*100:0,u=" "+t("u");
+ var pw=Math.max(0,d[0]-d[1]),bw=d[1]-d[2],pp=pw/d[0]*100,bp=d[1]?bw/d[1]*100:0,u=" "+t("u");
  if(pp>5||bp>5){
-  msg.innerHTML='<div class="msg err"><b>সতর্কতা: রিজেক্ট অস্বাভাবিক বেশি</b>'+(pp>5?"Preform Reject "+fmt(pp,2)+"%। ":"")+(bp>5?"Bottle Reject "+fmt(bp,2)+"%। ":"")+'<span class="fix">করণীয়: কাউন্টারের রিডিং আরেকবার মিলিয়ে দেখুন। রিডিং ঠিক থাকলে রিজেক্ট আসলেই বেশি হয়েছে।</span></div>';
+  msg.innerHTML='<div class="msg err"><b>'+T("সতর্কতা: রিজেক্ট অস্বাভাবিক বেশি","Warning: rejects unusually high")+'</b>'+(pp>5?t("r3")+" "+fmt(pp,2)+"%"+T("। ",". "):"")+(bp>5?t("r2")+" "+fmt(bp,2)+"%"+T("। ",". "):"")+'<span class="fix">'+T("করণীয়: রিডিং আরেকবার মিলিয়ে দেখুন। ঠিক থাকলে রিজেক্ট আসলেই বেশি হয়েছে।","What to do: check the readings again. If they are right, rejects really are high.")+'</span></div>';
  }else{msg.innerHTML='<div class="msg ok">'+t("ok")+(e?" (+"+fmt(e)+")":"")+'</div>'}
  $("yield").textContent=fmt(d[2]/d[0]*100,2)+"%";
  $("good").textContent=fmt(d[2])+u;$("tot").textContent=fmt(d[0])+u;
@@ -325,7 +379,7 @@ function scan(rows){var r={rows:{}},seq=[],P=null,E=null;
   if(E==null&&/[(\[]\s*e\s*[)\]}]|standard/.test(low))E=last.v});
  var best=null,bs=-1;
  for(var s=0;s+6<=seq.length;s++){var w=seq.slice(s,s+6),v=w.map(function(q){return q.v}),B=v[1];
-  if(!(v[0]>=B&&B>=v[4]&&v[4]>=v[5]&&B>0&&v[2]<=B*0.2&&v[3]<=B*0.2&&v[0]-v[5]<=v[0]*0.2))continue;
+  if(!(v[0]>=B-50&&B>=v[4]&&v[4]>=v[5]&&B>0&&v[2]<=B*0.2&&v[3]<=B*0.2&&v[0]-v[5]<=v[0]*0.2))continue;
   var sc=4;if(P!=null&&Math.abs(v[4]/B*100-P)<0.0011)sc+=6;
   [0,1,5].forEach(function(ix,j){if(r[K[j]]===v[ix])sc++});
   if(sc>bs){bs=sc;best=w}}
@@ -333,7 +387,7 @@ function scan(rows){var r={rows:{}},seq=[],P=null,E=null;
   [0,1,5].forEach(function(ix,j){var k=K[j];if(ver||r[k]==null){r[k]=v2[ix];r.rows[k]=best[ix].row}});
   if(ver||E==null)E=v2[4];r.tpS={1:best[0].row,2:best[1].row,3:best[2].row,4:best[3].row,5:best[4].row,7:best[5].row};if(r.Prow)r.tpS[6]=r.Prow}
  r.E=E;r.P=P;return r}
-function good(r){return r.c1&&r.c2&&r.c3&&r.c1>=r.c2&&r.c2>=r.c3&&(r.c1-r.c3)<r.c1*0.2}
+function good(r){return r.c1&&r.c2&&r.c3&&r.c1>=r.c2-50&&r.c2>=r.c3&&(r.c1-r.c3)<r.c1*0.2}
 function cnt(r){return K.filter(function(k){return r[k]!=null}).length}
 function mkRoi(r,c,fh){var pts=[];
  K.forEach(function(k){var o=r.rows&&r.rows[k];if(o&&o.y0!=null)pts.push({i:IDX[k],y:c.oy+(o.y0+o.y1)/2/c.s,h:(o.y1-o.y0)/c.s})});
@@ -475,7 +529,7 @@ function topN(m){var a=[];for(var k in m)a.push({v:+k,n:m[k]});a.sort(function(x
 function solveC0(C){var cB=topN(C[2]||{}),cE=topN(C[5]||{}),cP=topN(C[6]||{}),best=null,V={};
  cB.forEach(function(b){cE.forEach(function(e){cP.forEach(function(p){if(b.v>0&&Math.abs(e.v/b.v*100-p.v)<0.0011){var sc=b.n+e.n+p.n;if(!best||sc>best.sc)best={B:b.v,E:e.v,P:p.v,sc:sc}}})})});
  if(best){V.c2=best.B;V.E=best.E;V.P=best.P;V.chk=true;
-  var ta=topN(C[1]||{}),a=ta.filter(function(x){return x.v>=best.B&&x.v<=best.B*1.25});if(a.length===1&&ta.length===1)V.c1=a[0].v;else if(a.length&&a[0].n>=2&&(ta.length<2||ta[0].v!==a[0].v||a[0].n>ta[1].n))V.c1=a[0].v;
+  var ta=topN(C[1]||{}),a=ta.filter(function(x){return x.v>=best.B-50&&x.v<=best.B*1.25});if(a.length===1&&ta.length===1)V.c1=a[0].v;else if(a.length&&a[0].n>=2&&(ta.length<2||ta[0].v!==a[0].v||a[0].n>ta[1].n))V.c1=a[0].v;
   var tf=topN(C[7]||{}),f=tf.filter(function(x){return x.v<=best.E&&x.v>=best.E*.9});if(f.length&&f[0].n>=2&&(tf.length<2||tf[0].v!==f[0].v||f[0].n>tf[1].n))V.c3=f[0].v}
  else{var pk=function(i,min){var a=topN(C[i]||{})[0];return a&&a.n>=min?a.v:null};
   V.c1=pk(1,2);V.c2=pk(2,2);V.c3=pk(7,2);V.E=pk(5,2);V.P=pk(6,2);V.chk=(V.P!=null&&V.E!=null&&V.c2>0)?Math.abs(V.E/V.c2*100-V.P)<0.0011:null}
@@ -558,7 +612,7 @@ function moved(a,b){if(!a||!b||a.length!==b.length)return 99;var z=0;for(var i=0
 async function ocr(cv){var w=await getW();return (await w.recognize(cv,{},{text:true})).data.text}
 function stopCam(){cam.run=false;cam.busy=false;cam.shot=(cam.shot||0)+1;$("cam").classList.remove("full");if(cam.stream){cam.stream.getTracks().forEach(function(x){x.stop()});cam.stream=null}$("cam").classList.remove("on")}
 function accept(r){K.forEach(function(k){if(r[k]!=null){$(k).value=Number(r[k])+bonus;inc[k]=bonus>0}});var pe=!$("zero").checked&&!$("p1").value;stopCam();calc();
- $("camNote").innerHTML='<div class="msg'+(r.chk===false||K.some(function(k){return r[k]==null})?'':' ok')+'">'+t("camok")+(K.some(function(k){return r[k]==null})?"<br>⚠ "+t("miss")+["n1","n2","n3"].filter(function(n,i){return r[K[i]]==null}).map(t).join(", "):"")+(r.chk===false?"<br>⚠ "+t("verbad"):"")+(pe?"<br>"+t("prevask"):"")+"</div>";if(pe)$("p1").focus()}
+ cam.noteFn=function(){$("camNote").innerHTML='<div class="msg'+(r.chk===false||K.some(function(k){return r[k]==null})?'':' ok')+'">'+t("camok")+(K.some(function(k){return r[k]==null})?"<br>⚠ "+t("miss")+["n1","n2","n3"].filter(function(n,i){return r[K[i]]==null}).map(t).join(", "):"")+(r.chk===false?"<br>⚠ "+t("verbad"):"")+(pe?"<br>"+t("prevask"):"")+"</div>"};cam.noteFn();if(pe)$("p1").focus()}
 function azoom(R,v){if(!R||!cam.zc||(cam.az||0)>=2)return false;var ar=(R.x1-R.x0)*(R.y1-R.y0)/(v.videoWidth*v.videoHeight);if(ar>=.32)return false;
  var cur=cam.zv||cam.zc.min,z=Math.min(cam.zc.max,cur*Math.min(2.2,Math.sqrt(.5/ar)));if(z<=cur*1.15)return false;
  cam.az=(cam.az||0)+1;cam.zv=z;try{cam.tk.applyConstraints({advanced:[{zoom:z}]}).catch(function(){});var zr=$("zoom");if(zr&&!zr.hidden)zr.value=z}catch(e){}cam.reg=null;cam.roi=null;return true}
@@ -614,7 +668,7 @@ function camTools(){try{var tk=cam.stream.getVideoTracks()[0],cp=tk.getCapabilit
  var hz=!!cp.zoom&&cp.zoom.max>cp.zoom.min,ht=!!cp.torch;cam.tk=tk;cam.zc=hz?cp.zoom:null;cam.zv=hz?cp.zoom.min:0;cam.az=0;box.hidden=!(hz||ht);z.hidden=!hz;tb.hidden=!ht;
  if(hz){z.min=cp.zoom.min;z.max=Math.min(cp.zoom.max,cp.zoom.min+4*(cp.zoom.step||.1)*10);z.step=cp.zoom.step||.1;z.value=cp.zoom.min;z.oninput=function(){tk.applyConstraints({advanced:[{zoom:+z.value}]}).catch(function(){});cam.col=null;cam.roi=null}}
  var on=false;if(ht)tb.onclick=function(){on=!on;tb.classList.toggle("on",on);tk.applyConstraints({advanced:[{torch:on}]}).catch(function(){})}}catch(e){}}
-function sane(r){var ok=function(a,b){return a!=null&&b!=null&&a>=b&&(a-b)<.2*a},o={c1:r.c1,c2:r.c2,c3:r.c3};
+function sane(r){var ok=function(a,b){return a!=null&&b!=null&&a>=b-50&&(a-b)<.2*a},o={c1:r.c1,c2:r.c2,c3:r.c3};
  if(r.chk===true){if(r.c1!=null&&!ok(r.c1,r.c2))delete r.c1;if(r.c3!=null&&!(r.c3<=r.E&&(r.E-r.c3)<.1*r.E))delete r.c3;return r}
  var a=ok(r.c1,r.c2),b=ok(r.c2,r.c3),c=ok(r.c1,r.c3);
  if(a&&b)return r;
@@ -649,12 +703,12 @@ $("viewX").addEventListener("click",function(){$("view").hidden=true});
 $("big").addEventListener("click",function(e){var im=this,box=$("viewBox"),r=im.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
  im.style.width=im.style.width==="100%"?"300%":"100%";box.scrollLeft=fx*im.offsetWidth-box.clientWidth/2;box.scrollTop=fy*im.offsetHeight-box.clientHeight/2});
 async function readFile(f){if(!f)return;showShot(f);cam.run=false;var m=$("cam").classList.contains("on");
- function S(x){if(m)$("st").textContent=x;else $("camNote").innerHTML='<div class="msg">'+x+'</div>'}
- cam.say=S;S(t("s_img"));
+ function S(k){var w=function(){return L[lang][k]!=null?t(k):k};if(m){$("st").textContent=w();return}cam.noteFn=function(){$("camNote").innerHTML='<div class="msg">'+w()+'</div>'};cam.noteFn()}
+ cam.say=S;S("s_img");
  try{var b;try{b=await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){b=await createImageBitmap(f)}
   var r=await readPhoto(b,b.width,b.height);if(b.close)b.close();
-  if(K.some(function(k){return r[k]!=null})){showDet(r);accept(r)}else S(t("s_none"))}
- catch(e){S(t("s_none"))}}
+  if(K.some(function(k){return r[k]!=null})){showDet(r);accept(r)}else S("s_none")}
+ catch(e){S("s_none")}}
 function onFile(){var f=this.files[0];this.value="";if(f)$("cam").classList.remove("on");readFile(f)}
 $("file1").addEventListener("change",onFile);
 $("file2").addEventListener("change",onFile);
@@ -668,7 +722,7 @@ tb.addEventListener("click",function(){var n=isDark()?"light":"dark";root.setAtt
 $("lang").addEventListener("click",function(){lang=lang==="bn"?"en":"bn";try{localStorage.setItem("sc-lang",lang)}catch(e){}applyLang()});
 
 ["p1","p2","p3","c1","c2","c3","ex","zero"].forEach(function(i){$(i).addEventListener("input",calc);$(i).addEventListener("change",calc)});
-$("clear").addEventListener("click",function(){["p1","p2","p3","c1","c2","c3","ex"].forEach(function(i){$(i).value=""});$("zero").checked=false;$("camNote").innerHTML="";showShot(null);calc()});
+$("clear").addEventListener("click",function(){["p1","p2","p3","c1","c2","c3","ex"].forEach(function(i){$(i).value=""});$("zero").checked=false;$("camNote").innerHTML="";cam.noteFn=null;showShot(null);calc()});
 icon();applyLang();
 try{if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(){return navigator.serviceWorker.ready}).then(offState).catch(function(){})}}catch(e){}
 setTimeout(function(){try{getW().then(offState).catch(function(){cam.w=null;offState()})}catch(e){cam.w=null}},800);
@@ -693,10 +747,10 @@ $("saveBtn").addEventListener("click",function(){if(saved||$("yield").textConten
  var z=$("zero").checked,p=z?[0,0,0]:[num("p1"),num("p2"),num("p3")],c=[eff("c1"),eff("c2"),eff("c3")],x=bonus;
  if(c.concat(p).some(function(v){return v===null}))return;
  var d0=c[0]-p[0],d1=c[1]-p[1],d2=c[2]-p[2];if(!(d0>0))return;
- hist.unshift({id:Date.now(),t:Date.now(),s:shift,o:$("opt").value.trim().slice(0,120),z:z,p:p,c:c,e:x,u:d0,b:d1,g:d2,pw:d0-d1,bw:d1-d2,pp:(d0-d1)/d0*100,bp:d1?(d1-d2)/d1*100:0,y:d2/d0*100,w:!!$("msg").querySelector(".err")});
+ hist.unshift({id:Date.now(),t:Date.now(),s:shift,o:$("opt").value.trim().slice(0,120),z:z,p:p,c:c,e:x,u:d0,b:d1,g:d2,pw:Math.max(0,d0-d1),bw:d1-d2,pp:Math.max(0,d0-d1)/d0*100,bp:d1?(d1-d2)/d1*100:0,y:d2/d0*100,w:!!$("msg").querySelector(".err")});
  hSave();
  saved=true;$("opt").value="";$("saveMsg").innerHTML='<div class="msg ok" style="margin-top:10px">'+t("saved")+'</div>';paint()});
-function pre(){var an=$("autoNote");an.textContent="";
+function pre(){var an=$("autoNote");an.textContent="";return;
  if(!hist.length||$("zero").checked||$("p1").value||$("p2").value||$("p3").value)return;
  var h=hist[0];["p1","p2","p3"].forEach(function(id,i){$(id).value=h.c[i]});an.dataset.t=h.t;an.textContent=t("autoNote").replace("%s",dstr(h.t));calc()}
 $("clear").addEventListener("click",function(){saved=false;bonus=0;inc={};exInfo();$("saveMsg").innerHTML="";pre();paint()});
@@ -739,7 +793,7 @@ var C3=["c1","c2","c3"];
 /* a number typed after the extra was chosen gets it once, when typing is finished */
 C3.forEach(function(id){$(id).addEventListener("input",function(){if(num(id)===null)inc[id]=false});
  $(id).addEventListener("change",function(){var n=num(id);if(bonus&&n!==null&&!inc[id]){$(id).value=n+bonus;inc[id]=true;calc()}})});
-function exInfo(){$("exInfo").innerHTML=bonus?'<div class="msg ok" style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>'+t("exInfo").replace("%s",fmt(bonus))+'</span><button type="button" id="exUndo" class="mini">'+t("exUndo")+"</button></div>":""}
+function exInfo(){markEx();$("exInfo").innerHTML=bonus?'<div class="msg ok" style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>'+t("exInfo").replace("%s",fmt(bonus))+'</span><button type="button" id="exUndo" class="mini">'+t("exUndo")+"</button></div>":""}
 function addEx(v){v=+v;if(!(v>0))return;C3.forEach(function(id){var n=eff(id);if(n!==null){$(id).value=Math.max(0,n-bonus+v);inc[id]=true}});bonus=v;unsave();exInfo();calc()}
 document.querySelectorAll(".chip").forEach(function(c){c.addEventListener("click",function(){addEx(c.getAttribute("data-v"))})});
 $("exAdd").addEventListener("click",function(){addEx(norm($("ex").value));$("ex").value="";calc()});
