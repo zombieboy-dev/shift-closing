@@ -535,11 +535,20 @@ function gridParse(rows){var al=align(rows),r={rows:{}},a=pickInt(al,rows,1),b=p
  var pi=al.map[6];if(pi!=null){var o=al.inf[pi],q=o.tk.length?o.tk[o.tk.length-1]:null;if(q){if(o.rt==="d3")P=q.v;else if(o.rt==="I"&&q.s.length===5)P=q.v/1000}}
  var tp={};for(var kk in al.map)tp[kk]=rows[al.map[kk]];
  return{r:r,E:e?e.v:null,P:P,nm:al.n,tp:tp}}
-function parse(rows){var x=gridParse(rows),y=scan(rows),r=x.r;
+function parse(rows){var x=gridParse(rows),y=scan(rows);if(!/quant|preform|blow|filler|product/i.test(rows.map(function(o){return o.t}).join(" "))){x.r={rows:{}};x.E=null;x.P=null;x.tp={}}var r=x.r;
  K.forEach(function(k){if(r[k]==null&&y[k]!=null){r[k]=y[k];r.rows[k]=y.rows[k]}});
  var E=x.E!=null?x.E:y.E,P=x.P!=null?x.P:y.P;
  r.chk=(P!=null&&E!=null&&r.c2>0)?Math.abs(E/r.c2*100-P)<0.0011:null;r.nm=x.nm;
  var tp=x.tp||{};if(y.tpS)for(var kk in y.tpS)if(!tp[kk])tp[kk]=y.tpS[kk];if(!tp[1]&&r.rows.c1)tp[1]=r.rows.c1;if(!tp[2]&&r.rows.c2)tp[2]=r.rows.c2;if(!tp[7]&&r.rows.c3)tp[7]=r.rows.c3;r.tp=tp;return r}
+/* labels cut off: find the number column from the Productivity % (nn.nnn) and one neighbouring counter; rows are evenly spaced */
+function anchorCol(rows,c){var P=null,I=[],ox=c.ox||0;
+ rows.forEach(function(o){(o.w||[]).forEach(function(q){if(!(q.h>0))return;var z=q.t.replace(/[^0-9.]/g,"").replace(/\.+$/,""),
+  w={x:ox+q.x/c.s,r:ox+(q.x+q.w)/c.s,y:c.oy+(q.y+q.h/2)/c.s,h:q.h/c.s,cw:q.w/q.t.length/c.s};
+  if(/^\d{2}\.\d{3}$/.test(z)&&+z>50&&!P){w.v=+z;P=w}else if(/^\d{5,8}$/.test(z))I.push(w)})});
+ if(!P)return null;var best=null,bd=9;
+ I.forEach(function(w){if(Math.abs(w.r-P.r)>9*P.h)return;var d=(w.y-P.y)/(P.h*2.9);[-5,-4,-1,1].forEach(function(k){var e=Math.abs(d-k)/Math.abs(k);if(e<bd&&e<.25){bd=e;best={w:w,b:(w.y-P.y)/k}}})});
+ if(!best)return null;var b=best.b,hh=Math.max(8,Math.min(P.h,b*.6)),xr=best.w.r,a=P.y-6*b;
+ return{P:P.v,a:a,b:b,hh:hh,xr:xr,x0:xr-8.5*best.w.cw-hh,x1:xr+1.4*hh,y0:a+b-.5*b,y1:a+7*b+.5*b}}
 /*ENDPURE*/
 function showDet(r){lastDet=r;$("det").innerHTML=["n1","n2","n3"].map(function(n,i){var v=r[K[i]];return"<div><span>"+t(n)+"</span><b>"+(v!=null?fmt(v):"…")+"</b></div>"}).join("")+(r.nm!=null?"<div><span>"+t("rowsf")+"</span><b>"+fmt(r.nm)+"/"+fmt(TPL.length)+"</b></div>":"")}
 function loadOcr(){return new Promise(function(ok,no){if(window.Tesseract)return ok();var s=document.createElement("script");s.src="tesseract/tesseract.min.js";
@@ -641,6 +650,7 @@ async function colRead(src,sw,sh,col,fl,deep){
  /* [filter 0 none/1 flat/2 luma-stretch/3 max-channel-stretch, blur radius, band half-height in rows, scale] */
  PLAN=deep?[[2,0,.34,1],[2,1,.34,1],[3,0,.34,1],[2,0,.5,1],[0,1,.34,1],[1,0,.34,1],[2,2,.34,1.3],[2,1,.5,.8],[2,0,.34,.8],[3,1,.5,1]]:[[2,0,.34,1],[2,1,.34,1]];
  if(xb-xa<30||!(b>10))return null;
+ if(col.P){C[6]={};C[6][col.P]=2}
  for(var pi=0;pi<PLAN.length;pi++){var pl=PLAN[pi],s=s0*pl[3],cw=xb-xa,Wr=Math.round(cw*s),slots=[],Ht=0,hb=pl[2]*b;
   IDX.forEach(function(idx){var yc=col.a+b*idx,ya=Math.max(0,Math.floor(yc-hb)),yb=Math.min(sh,Math.ceil(yc+hb));if(yb-ya<10)return;
    var rh=Math.round((yb-ya)*s),c=document.createElement("canvas");c.width=Wr+2*pad;c.height=rh+2*pad;
@@ -672,11 +682,14 @@ async function colRead(src,sw,sh,col,fl,deep){
 function shp(v,col){var c=cam.sh||(cam.sh=document.createElement("canvas")),w=160,h=Math.max(16,Math.round(w*(col.y1-col.y0)/Math.max(1,col.x1-col.x0)));h=Math.min(h,420);c.width=w;c.height=h;
  var x=c.getContext("2d",{willReadFrequently:true});x.drawImage(v,col.x0,col.y0,col.x1-col.x0,col.y1-col.y0,0,0,w,h);var d=x.getImageData(0,0,w,h).data,z=0,n=0,i,j,p,l;
  for(j=1;j<h;j++)for(i=1;i<w;i++){p=(j*w+i)*4;l=d[p]+d[p+1]+d[p+2];z+=Math.abs(l-(d[p-4]+d[p-3]+d[p-2]))+Math.abs(l-(d[p-w*4]+d[p-w*4+1]+d[p-w*4+2]));n++}return z/n}
+/* second opinion: read the same counters by row position and compare */
+async function cross(src,w,h,r,rw,fc){try{var col=anchorCol(rw,fc)||mkCol(r,fc);if(!col)return r;var q=await colRead(src,w,h,col,false,false);if(!q)return r;
+  r.same=0;r.diff=[];K.forEach(function(k,i){if(q[k]==null||r[k]==null)return;if(q[k]===r[k])r.same++;else r.diff.push([i,q[k]])})}catch(e){}return r}
 async function readPhoto(src,w,h){var g=findRegion(src,w,h),T=[[1100,false,g],[1400,true,g],[1000,false,null],[1300,true,null]],best=null;
  if(!g)T.splice(0,2);
- for(var i=0;i<T.length;i++){var fc=frame(src,w,h,T[i][0],T[i][1],T[i][2]),r=parse(await ocrRows(fc));
-  if(r.chk===true&&good(r))return r;
-  var col=mkCol(r,fc);if(col){for(var vv=0;vv<2;vv++){var r2=await colRead(src,w,h,col,false,vv===1);if(r2&&r2.chk===true&&good(r2))return r2;
+ for(var i=0;i<T.length;i++){var fc=frame(src,w,h,T[i][0],T[i][1],T[i][2]),rw=await ocrRows(fc),r=parse(rw);
+  if(r.chk===true&&good(r))return await cross(src,w,h,r,rw,fc);
+  var col=anchorCol(rw,fc)||mkCol(r,fc);if(col){for(var vv=0;vv<2;vv++){var r2=await colRead(src,w,h,col,false,vv===1);if(r2&&r2.chk===true&&good(r2))return r2;
    if(r2&&r.c1==null&&r2.c1!=null&&r2.chk===true)r.c1=r2.c1;if(r2&&sc(r2)>sc(r)){K.forEach(function(k){if(r2[k]!=null)r[k]=r2[k]});r.E=r2.E;r.P=r2.P;r.chk=r2.chk}}}
   if(!best)best=r;else{var hi=sc(r)>sc(best)?r:best,lo=hi===r?best:r;K.forEach(function(k){if(hi[k]==null&&lo[k]!=null)hi[k]=lo[k]});best=hi}
   if(cnt(best)===3&&best.chk!==false&&good(best))return best}
@@ -692,7 +705,10 @@ function moved(a,b){if(!a||!b||a.length!==b.length)return 99;var z=0;for(var i=0
 async function ocr(cv){var w=await getW();return (await w.recognize(cv,{},{text:true})).data.text}
 function stopCam(){cam.run=false;cam.busy=false;cam.shot=(cam.shot||0)+1;$("cam").classList.remove("full");if(cam.stream){cam.stream.getTracks().forEach(function(x){x.stop()});cam.stream=null}$("cam").classList.remove("on")}
 function accept(r){K.forEach(function(k){if(r[k]!=null){$(k).value=Number(r[k])+bonus;inc[k]=bonus>0}});var pe=!$("zero").checked&&!$("p1").value;stopCam();calc();
- cam.noteFn=function(){$("camNote").innerHTML='<div class="msg'+(r.chk===false||K.some(function(k){return r[k]==null})?'':' ok')+'">'+t("camok")+(K.some(function(k){return r[k]==null})?"<br>⚠ "+t("miss")+["n1","n2","n3"].filter(function(n,i){return r[K[i]]==null}).map(t).join(", "):"")+(r.chk===false?"<br>⚠ "+t("verbad"):"")+(pe?"<br>"+t("prevask"):"")+"</div>"};cam.noteFn();if(pe)$("p1").focus()}
+ cam.noteFn=function(){$("camNote").innerHTML='<div class="msg'+(r.chk===false||K.some(function(k){return r[k]==null})?'':' ok')+'">'+t("camok")+(K.some(function(k){return r[k]==null})?"<br>⚠ "+t("miss")+["n1","n2","n3"].filter(function(n,i){return r[K[i]]==null}).map(t).join(", "):"")+(r.chk===false?"<br>⚠ "+t("verbad"):"")+(pe?"<br>"+t("prevask"):"")+"</div>"};var first=cam.noteFn;cam.noteFn=function(){first();var bn2=lang==="bn",h="";
+ if(r.diff&&r.diff.length)h='<div class="msg">⚠ '+(bn2?"সারির অবস্থান ধরে পড়লে ভিন্ন সংখ্যা আসছে। ছবিতে মিলিয়ে নিন:":"Reading by row position gives a different number. Check the photo:")+r.diff.map(function(d){return"<br>"+t("n"+(d[0]+1))+": "+fmt(d[1])}).join("")+"</div>";
+ else if(r.same===3)h='<div class="msg ok">✓ '+(bn2?"দুই পদ্ধতিতেই ৩টা কাউন্টার মিলেছে":"Both methods agree on all 3 counters")+"</div>";
+ $("camNote").insertAdjacentHTML("beforeend",h)};cam.noteFn();if(pe)$("p1").focus()}
 function azoom(R,v){if(!R||!cam.zc||(cam.az||0)>=2)return false;var ar=(R.x1-R.x0)*(R.y1-R.y0)/(v.videoWidth*v.videoHeight);if(ar>=.32)return false;
  var cur=cam.zv||cam.zc.min,z=Math.min(cam.zc.max,cur*Math.min(2.2,Math.sqrt(.5/ar)));if(z<=cur*1.15)return false;
  cam.az=(cam.az||0)+1;cam.zv=z;try{cam.tk.applyConstraints({advanced:[{zoom:z}]}).catch(function(){});var zr=$("zoom");if(zr&&!zr.hidden)zr.value=z}catch(e){}cam.reg=null;cam.roi=null;return true}
