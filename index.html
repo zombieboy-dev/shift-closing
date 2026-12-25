@@ -221,11 +221,79 @@ label[for=c1],label[for=c2],label[for=c3]{width:calc(100% - 158px)}
 .cw small{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:700;color:var(--acc);pointer-events:none}
 .cw input::placeholder{color:var(--mute);opacity:.5;font-weight:400}
 </style>
+<style>
+/* neat small counter boxes: room up to 99,99,999 */
+label[for=p1],label[for=p2],label[for=p3],label[for=c1],label[for=c2],label[for=c3]{width:calc(100% - 126px);font-size:13px}
+#p1,#p2,#p3{width:118px}
+.cw{width:118px}
+:root #p1,:root #p2,:root #p3,:root #c1,:root #c2,:root #c3{font-size:15px;padding:3px 9px;height:32px}
+.cw small{font-size:9px;left:6px}
+</style>
+<style>
+.setw{position:relative;flex:none}
+:root #setBtn{width:38px;height:38px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--gb)}
+#setBtn svg{width:21px;height:21px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#setPanel{position:absolute;right:0;top:46px;z-index:30;width:240px;background:var(--card);border:1px solid var(--gb);border-radius:18px;padding:12px 14px;box-shadow:0 14px 34px rgba(0,0,0,.25)}
+#setPanel[hidden]{display:none}
+#setPanel b{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+#setPanel .sr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+label[for=p1],label[for=p2],label[for=p3],label[for=c1],label[for=c2],label[for=c3]{width:calc(100% - 140px)}
+#p1,#p2,#p3,.cw{width:132px}
+:root #p1,:root #p2,:root #p3,:root #c1,:root #c2,:root #c3{font-size:19px;font-weight:700;height:34px;padding:2px 9px}
+.cw input::placeholder{font-size:14px}
+</style>
+<style>
+/* settings: icons only */
+#setPanel{width:auto;display:flex;gap:10px;padding:8px;border-radius:99px}
+#setPanel .sr{border:0;padding:0}
+/* counter on the left, extra on the right */
+:root #p1,:root #p2,:root #p3,:root #c1,:root #c2,:root #c3{text-align:left}
+.cw small{left:auto;right:8px}
+</style>
+<style>
+:root{--or:#d35400}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--or:#ff9f43}}
+:root[data-theme="dark"]{--or:#ff9f43}
+:root[data-theme="light"]{--or:#d35400}
+#setPanel{align-items:center}
+#setPanel #setX{order:3;width:24px;height:24px;padding:0;border-radius:50%;font-size:12px;line-height:1;border:1px solid var(--gb);background:var(--card);color:var(--mute);align-self:flex-start;flex:none}
+.cw small{color:var(--or);font-size:10px;right:7px}
+.cw input::placeholder{color:var(--or)}
+label[for=p1],label[for=p2],label[for=p3],label[for=c1],label[for=c2],label[for=c3]{width:calc(100% - 158px)}
+#p1,#p2,#p3,.cw{width:150px}
+:root #p1,:root #p2,:root #p3,:root #c1,:root #c2,:root #c3{font-size:22px;font-weight:900;height:38px}
+.yield,.yield.ok,.yield.wn{background:var(--card);border:2px solid var(--or)}
+.yield b,.yield.ok b,.yield.wn b{color:var(--or)}
+</style>
+<style>
+/* bold, large result numbers */
+#out td.v{font-size:21px;font-weight:900;color:var(--ink);vertical-align:middle}
+#out .yield b{font-size:44px;font-weight:900}
+</style>
+<style>
+/* extra tag: very small */
+.cw small{font-size:8px;right:6px;font-weight:700}
+.cw input::placeholder{font-size:11px}
+</style>
+<style>
+/* tighter counter boxes */
+label[for=p1],label[for=p2],label[for=p3],label[for=c1],label[for=c2],label[for=c3]{width:calc(100% - 148px)}
+#p1,#p2,#p3,.cw{width:140px}
+:root #p1,:root #p2,:root #p3,:root #c1,:root #c2,:root #c3{font-size:21px;padding:2px 4px 2px 9px}
+</style>
+<style>
+/* full-screen photo: whole picture, its own proportions, centred */
+#viewBox{display:flex}
+#big{margin:auto;flex:none;height:100%;object-fit:contain}
+#big[style*="300%"]{height:auto}
+</style>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"><i class="o1"></i><i class="o2"></i></div>
 <main>
-<header class="top"><h1 data-i="title"></h1><div class="tb"><button id="lang" type="button">বাং</button><button id="theme" type="button" aria-label="Theme"></button></div></header>
+<header class="top"><h1 data-i="title"></h1><div class="setw"><button id="setBtn" type="button" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7.5 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3.5a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.3 1.3z"/></svg></button>
+<div id="setPanel" hidden><button id="setX" type="button" aria-label="Close">✕</button><div class="sr"><button id="theme" type="button" aria-label="Theme"></button></div><div class="sr"><button id="lang" type="button">বাং</button></div></div></div>
+</header>
 
 <section>
 <h2 data-i="prev"></h2>
@@ -244,8 +312,9 @@ label[for=c1],label[for=c2],label[for=c3]{width:calc(100% - 158px)}
 <label for="c1" data-i="n1"></label><input type="text" id="c1" inputmode="numeric" autocomplete="off">
 <label for="c2" data-i="n2"></label><input type="text" id="c2" inputmode="numeric" autocomplete="off">
 <label for="c3" data-i="n3"></label><input type="text" id="c3" inputmode="numeric" autocomplete="off">
+<div id="lakh"></div>
 <label for="ex" data-i="exl"></label>
-<div class="chips"><button class="chip" type="button" data-v="5000">+5,000</button><button class="chip" type="button" data-v="10000">+10,000</button><button class="chip" type="button" data-v="15000">+15,000</button></div>
+<div class="chips"><button class="chip" type="button" data-v="10000">+10,000</button><button class="chip" type="button" data-v="15000">+15,000</button><button class="chip" type="button" data-v="20000">+20,000</button></div>
 <div class="exrow"><input type="text" id="ex" inputmode="numeric" autocomplete="off"><button type="button" id="exAdd" class="sb" data-i="exAdd"></button></div><div id="exInfo"></div>
 </section>
 
@@ -259,6 +328,7 @@ label[for=c1],label[for=c2],label[for=c3]{width:calc(100% - 158px)}
 <tr><td data-i="r4"></td><td class="v" id="tot">–</td></tr>
 </table>
 <div class="yield"><span data-i="yl"></span><b id="yield">–</b></div>
+<button id="copyRes" type="button" class="camBtn" style="margin-top:8px"></button>
 <div id="savePanel"><label data-i="shiftL"></label>
 <div class="sbs"><button type="button" class="sb" data-s="A">A</button><button type="button" class="sb" data-s="B">B</button><button type="button" class="sb" data-s="C">C</button></div>
 <label for="opt" data-i="noteL"></label><input type="text" id="opt" autocomplete="off">
@@ -285,8 +355,8 @@ label[for=c1],label[for=c2],label[for=c3]{width:calc(100% - 158px)}
 <script>
 (function(){
 var bn="০১২৩৪৫৬৭৮৯",lang="en",$=function(i){return document.getElementById(i)};
-var L={en:{title:"Shift Closing Report- Blowing",prev:"Previous shift last counters",zero:"Tick if counters start from 00✅",n1:"Preform quantity",n2:"Blowed preform quantity",n3:"Into filler machine bottle quantity",cur:"Our shift last counters",shotL:"Tap the photo to check the numbers",pCam:"📷 Camera",pGal:"🖼️ Gallery",cam:"📷 Scan counters",exl:"Extra count (optional, added to all 3 counters)",exc:"Other number",res:"Result",r1:"Blowing Bottle",r2:"Bottle Reject",r3:"Preform Reject",r4:"Preform Used",yl:"Yield",clr:"Clear & new calculation",u:"pcs",ok:"✅ All readings look OK",camok:"📷 Read from camera. Please verify with the machine screen.",prevask:"Enter previous shift counters manually.",q:"Do the counters start from 00?",qn:'If "No", you will enter previous shift counters manually.',yes:"Yes, from 00",no:"No, running",cancel:"Cancel",verok:"✔ Matches Productivity (E/B), so Blowed is verified.",verbad:"A number may be misread, please check against the machine.",rowsf:"Rows recognised",off_ok:"✅ Ready to use offline",off_no:"⏳ Preparing offline mode (keep internet on once)",off_x:"Offline mode needs the page opened over https",s_up:"Bring the upper rows (Preform, Blowed) into view",s_dn:"Keep the rows down to Filler in view",miss:"Not found in the picture: ",now:"Read now",pick:"Take photo",gal:"Upload photo",up:"🖼️ Upload from gallery",close:"Close",s_start:"Starting camera…",s_aim:"Point at the monitor and press the white button",s_load:"Loading reader (first time may take 10–20 sec)…",s_scan:"Scanning…",s_hold:"Found it, hold steady…",s_hard:"Hard to read. Move closer, hold steady, avoid glare.",s_noperm:"Camera did not start. The white button opens the phone camera.",s_ocr:"Reader could not start. Turn on internet and try again.",s_none:"Nothing could be read. Try again.",s_img:"Reading photo…",s_lock:"Locked on the numbers, reading fast…",s_zoom:"Zooming in on the screen…",s_guide:"Keep the number column inside the frame, fill the screen as much as you can."},
-bn:{title:"শিফট ক্লোজিং রিপোর্ট- ব্লোয়িং",prev:"আগের শিফটের শেষ কাউন্টার",zero:"কাউন্টার 00 হলে টিক দিন✅",n1:"প্রিফর্ম সংখ্যা",n2:"ব্লো করা প্রিফর্ম সংখ্যা",n3:"ফিলার মেশিনে ঢোকা বোতল সংখ্যা",cur:"আমাদের শিফটের শেষ কাউন্টার",shotL:"সংখ্যা মেলাতে ছবিতে চাপুন",pCam:"📷 ক্যামেরা",pGal:"🖼️ গ্যালারি",cam:"📷 কাউন্টার স্ক্যান",exl:"বাড়তি কাউন্টার (ঐচ্ছিক, ৩টি কাউন্টারেই যুক্ত হবে)",exc:"অন্য সংখ্যা",res:"ফলাফল",r1:"ফিলারে ঢোকা ভালো বোতল",r2:"বোতল রিজেক্ট",r3:"প্রিফর্ম রিজেক্ট",r4:"মোট প্রিফর্ম ব্যবহার",yl:"ইল্ড (Yield)",clr:"সব মুছে নতুন হিসেব",u:"পিস",ok:"✅ সব রিডিং ঠিক আছে",camok:"📷 ক্যামেরা থেকে পড়া হয়েছে। মেশিনের স্ক্রিনের সাথে মিলিয়ে নিন।",prevask:"আগের শিফটের কাউন্টার নিজে লিখুন।",q:"কাউন্টার কি 00 থেকে শুরু হয়েছে?",qn:'"না" হলে আগের শিফটের কাউন্টার আপনি নিজে লিখবেন।',yes:"হ্যাঁ, 00 থেকে",no:"না, চলমান",cancel:"বাতিল",verok:"✔ Productivity (E/B) এর সাথে মিলেছে, ব্লো করা সংখ্যা নিশ্চিত।",verbad:"কোনো সংখ্যা ভুল পড়া হতে পারে, মেশিনের সাথে মিলিয়ে নিন।",rowsf:"চেনা সারি",off_ok:"✅ অফলাইনে ব্যবহারের জন্য প্রস্তুত",off_no:"⏳ অফলাইন প্রস্তুত হচ্ছে (একবার ইন্টারনেট চালু রাখুন)",off_x:"অফলাইনের জন্য পেজ https দিয়ে খুলতে হবে",s_up:"উপরের সারি (Preform, Blowed) ফ্রেমে আনুন",s_dn:"নিচে Filler সারি পর্যন্ত ফ্রেমে রাখুন",miss:"ছবিতে পাওয়া যায়নি: ",now:"এখনই পড়ুন",pick:"ছবি তুলুন",gal:"ছবি আপলোড",up:"🖼️ গ্যালারি থেকে আপলোড",close:"বন্ধ",s_start:"ক্যামেরা চালু হচ্ছে…",s_aim:"মনিটরের দিকে তাক করে সাদা বাটন চাপুন",s_load:"রিডার লোড হচ্ছে (প্রথমবার ১০-২০ সেকেন্ড লাগতে পারে)…",s_scan:"স্ক্যান হচ্ছে…",s_hold:"পেয়েছি, স্থির ধরে রাখুন…",s_hard:"পড়তে সমস্যা হচ্ছে। কাছে ও স্থির ধরুন, আলোর ঝিলিক এড়ান।",s_noperm:"ক্যামেরা চালু হয়নি। সাদা বাটন চাপলে ফোনের ক্যামেরা খুলবে।",s_ocr:"রিডার চালু করা যায়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন।",s_none:"কিছু পড়া যায়নি, আবার চেষ্টা করুন।",s_img:"ছবি পড়া হচ্ছে…",s_lock:"নম্বর ধরা পড়েছে, দ্রুত পড়া হচ্ছে…",s_zoom:"স্ক্রিনে জুম করা হচ্ছে…",s_guide:"সংখ্যার কলামটা ফ্রেমের ভেতরে রাখুন, স্ক্রিন যত বেশি সম্ভব ভরে ধরুন।"}};
+var L={en:{title:"Shift Closing Report- Blowing",prev:"Previous shift last counters",zero:"Tick if counters start from 00✅",n1:"Preform quantity",n2:"Blowed preform quantity",n3:"Into filler machine bottle quantity",cur:"Our shift last counters",shotL:"Tap the photo to check the numbers",pCam:"📷 Camera",pGal:"🖼️ Gallery",setT:"Settings",setTheme:"Day / Dark mode",setLang:"Language",copyRes:"📋 Copy",cam:"📷 Scan counters",exl:"Extra count (optional, added to all 3 counters)",exc:"Other number",res:"Result",r1:"Blowing Bottle",r2:"Bottle Reject",r3:"Preform Reject",r4:"Preform Used",yl:"Yield",clr:"Clear & new calculation",u:"pcs",ok:"✅ All readings look OK",camok:"📷 Read from camera. Please verify with the machine screen.",prevask:"Enter previous shift counters manually.",q:"Do the counters start from 00?",qn:'If "No", you will enter previous shift counters manually.',yes:"Yes, from 00",no:"No, running",cancel:"Cancel",verok:"✔ Matches Productivity (E/B), so Blowed is verified.",verbad:"A number may be misread, please check against the machine.",rowsf:"Rows recognised",off_ok:"✅ Ready to use offline",off_no:"⏳ Preparing offline mode (keep internet on once)",off_x:"Offline mode needs the page opened over https",s_up:"Bring the upper rows (Preform, Blowed) into view",s_dn:"Keep the rows down to Filler in view",miss:"Not found in the picture: ",now:"Read now",pick:"Take photo",gal:"Upload photo",up:"🖼️ Upload from gallery",close:"Close",s_start:"Starting camera…",s_aim:"Point at the monitor and press the white button",s_load:"Loading reader (first time may take 10–20 sec)…",s_scan:"Scanning…",s_hold:"Found it, hold steady…",s_hard:"Hard to read. Move closer, hold steady, avoid glare.",s_noperm:"Camera did not start. The white button opens the phone camera.",s_ocr:"Reader could not start. Turn on internet and try again.",s_none:"Nothing could be read. Try again.",s_img:"Reading photo…",s_lock:"Locked on the numbers, reading fast…",s_zoom:"Zooming in on the screen…",s_guide:"Keep the number column inside the frame, fill the screen as much as you can."},
+bn:{title:"শিফট ক্লোজিং রিপোর্ট- ব্লোয়িং",prev:"আগের শিফটের শেষ কাউন্টার",zero:"কাউন্টার 00 হলে টিক দিন✅",n1:"প্রিফর্ম সংখ্যা",n2:"ব্লো করা প্রিফর্ম সংখ্যা",n3:"ফিলার মেশিনে ঢোকা বোতল সংখ্যা",cur:"আমাদের শিফটের শেষ কাউন্টার",shotL:"সংখ্যা মেলাতে ছবিতে চাপুন",pCam:"📷 ক্যামেরা",pGal:"🖼️ গ্যালারি",setT:"সেটিংস",setTheme:"ডে / ডার্ক মোড",setLang:"ভাষা",copyRes:"📋 কপি",cam:"📷 কাউন্টার স্ক্যান",exl:"বাড়তি কাউন্টার (ঐচ্ছিক, ৩টি কাউন্টারেই যুক্ত হবে)",exc:"অন্য সংখ্যা",res:"ফলাফল",r1:"ফিলারে ঢোকা ভালো বোতল",r2:"বোতল রিজেক্ট",r3:"প্রিফর্ম রিজেক্ট",r4:"মোট প্রিফর্ম ব্যবহার",yl:"ইল্ড (Yield)",clr:"সব মুছে নতুন হিসেব",u:"পিস",ok:"✅ সব রিডিং ঠিক আছে",camok:"📷 ক্যামেরা থেকে পড়া হয়েছে। মেশিনের স্ক্রিনের সাথে মিলিয়ে নিন।",prevask:"আগের শিফটের কাউন্টার নিজে লিখুন।",q:"কাউন্টার কি 00 থেকে শুরু হয়েছে?",qn:'"না" হলে আগের শিফটের কাউন্টার আপনি নিজে লিখবেন।',yes:"হ্যাঁ, 00 থেকে",no:"না, চলমান",cancel:"বাতিল",verok:"✔ Productivity (E/B) এর সাথে মিলেছে, ব্লো করা সংখ্যা নিশ্চিত।",verbad:"কোনো সংখ্যা ভুল পড়া হতে পারে, মেশিনের সাথে মিলিয়ে নিন।",rowsf:"চেনা সারি",off_ok:"✅ অফলাইনে ব্যবহারের জন্য প্রস্তুত",off_no:"⏳ অফলাইন প্রস্তুত হচ্ছে (একবার ইন্টারনেট চালু রাখুন)",off_x:"অফলাইনের জন্য পেজ https দিয়ে খুলতে হবে",s_up:"উপরের সারি (Preform, Blowed) ফ্রেমে আনুন",s_dn:"নিচে Filler সারি পর্যন্ত ফ্রেমে রাখুন",miss:"ছবিতে পাওয়া যায়নি: ",now:"এখনই পড়ুন",pick:"ছবি তুলুন",gal:"ছবি আপলোড",up:"🖼️ গ্যালারি থেকে আপলোড",close:"বন্ধ",s_start:"ক্যামেরা চালু হচ্ছে…",s_aim:"মনিটরের দিকে তাক করে সাদা বাটন চাপুন",s_load:"রিডার লোড হচ্ছে (প্রথমবার ১০-২০ সেকেন্ড লাগতে পারে)…",s_scan:"স্ক্যান হচ্ছে…",s_hold:"পেয়েছি, স্থির ধরে রাখুন…",s_hard:"পড়তে সমস্যা হচ্ছে। কাছে ও স্থির ধরুন, আলোর ঝিলিক এড়ান।",s_noperm:"ক্যামেরা চালু হয়নি। সাদা বাটন চাপলে ফোনের ক্যামেরা খুলবে।",s_ocr:"রিডার চালু করা যায়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন।",s_none:"কিছু পড়া যায়নি, আবার চেষ্টা করুন।",s_img:"ছবি পড়া হচ্ছে…",s_lock:"নম্বর ধরা পড়েছে, দ্রুত পড়া হচ্ছে…",s_zoom:"স্ক্রিনে জুম করা হচ্ছে…",s_guide:"সংখ্যার কলামটা ফ্রেমের ভেতরে রাখুন, স্ক্রিন যত বেশি সম্ভব ভরে ধরুন।"}};
 ["n1","n2","n3","res","r1","r2","r3","r4","yl","u"].forEach(function(k){L.bn[k]=L.en[k]});
 function offState(){var e=$("off");if(!e)return;var ok=("serviceWorker" in navigator)&&window.isSecureContext;
  e.textContent=!ok?t("off_x"):(cam.ready&&navigator.serviceWorker.controller?t("off_ok"):t("off_no"))}
@@ -296,15 +366,25 @@ function num(id){var v=norm($(id).value);return v===""?null:parseFloat(v)}
 function fmt(n,dec){var s=Number(n).toLocaleString("en-IN",{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0});return s}
 function applyLang(){document.documentElement.lang=lang==="bn"?"bn":"en";
  document.querySelectorAll("[data-i]").forEach(function(e){e.textContent=t(e.getAttribute("data-i"))});
- $("ex").placeholder=t("exc");document.title=t("title");document.querySelectorAll(".chip").forEach(function(c){c.textContent="+"+fmt(+c.getAttribute("data-v"))});if(cam.noteFn)cam.noteFn();$("lang").textContent=lang==="bn"?"EN":"বাং";showDet(lastDet||{});offState();calc()}
+ $("ex").placeholder=t("exc");$("copyRes").textContent=t("copyRes");document.title=t("title");document.querySelectorAll(".chip").forEach(function(c){c.textContent="+"+fmt(+c.getAttribute("data-v"))});if(cam.noteFn)cam.noteFn();$("lang").textContent=lang==="bn"?"EN":"বাং";showDet(lastDet||{});offState();calc()}
 var bonus=0,inc={};
 function eff(id){var n=num(id);return n===null||inc[id]?n:n+bonus}
 /* faded "+extra" in an empty box, small "+extra" tag beside an added counter */
 function markEx(){["c1","c2","c3"].forEach(function(id){var el=$(id),w=el.parentNode;
  if(w.className!=="cw"){w=document.createElement("span");w.className="cw";el.parentNode.insertBefore(w,el);w.appendChild(el);w.appendChild(document.createElement("small"))}
- var x=bonus?"+"+fmt(bonus):"";el.placeholder=x;w.lastChild.textContent=el.value&&inc[id]?x:""})}
+ var x=bonus?"+"+fmt(bonus):"";el.placeholder=x;w.lastChild.textContent=el.value&&inc[id]?x:"";hugEx(el,w.lastChild)})}
+/* keep the small tag right beside the number */
+function hugEx(el,tag){if(!tag.textContent||!el.offsetWidth)return;var g=hugEx.c||(hugEx.c=document.createElement("canvas").getContext("2d")),c=getComputedStyle(el);
+ g.font=c.fontWeight+" "+c.fontSize+" "+c.fontFamily;
+ var at=parseFloat(c.paddingLeft)+parseFloat(c.borderLeftWidth)+g.measureText(el.value).width+7;
+ tag.style.left=Math.min(at,el.offsetWidth-tag.offsetWidth-3)+"px";tag.style.right="auto"}
+/* warn above 10 lakh; the calculation still runs */
+function markLakh(){var z=$("zero").checked,a=[];
+ ["p1","p2","p3","c1","c2","c3"].forEach(function(id){var p=id.charAt(0)==="p";if(p&&z)return;var v=p?num(id):eff(id);
+  if(v>1000000)a.push((p?(lang==="bn"?"আগের ":"Previous "):"")+t("n"+id.charAt(1))+": "+fmt(v))});
+ $("lakh").innerHTML=a.length?'<div class="msg" style="margin-top:8px;border:1px solid var(--or)"><b style="color:var(--or)">⚠ '+(lang==="bn"?"কাউন্টার ১০ লাখের বেশি":"Counter is above 10 lakh")+"</b>"+a.join("<br>")+"</div>":""}
 function calc(){
- markEx();
+ markEx();markLakh();
  var zero=$("zero").checked;document.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("on",norm($("ex").value)===c.getAttribute("data-v"))});
  $("prevBox").style.display=zero?"none":"block";
  var p=zero?[0,0,0]:[num("p1"),num("p2"),num("p3")];
@@ -723,6 +803,10 @@ $("lang").addEventListener("click",function(){lang=lang==="bn"?"en":"bn";try{loc
 
 ["p1","p2","p3","c1","c2","c3","ex","zero"].forEach(function(i){$(i).addEventListener("input",calc);$(i).addEventListener("change",calc)});
 $("clear").addEventListener("click",function(){["p1","p2","p3","c1","c2","c3","ex"].forEach(function(i){$(i).value=""});$("zero").checked=false;$("camNote").innerHTML="";cam.noteFn=null;showShot(null);calc()});
+$("setBtn").addEventListener("click",function(){var p=$("setPanel");p.hidden=!p.hidden;this.setAttribute("aria-expanded",!p.hidden)});
+$("setX").addEventListener("click",function(){$("setPanel").hidden=true;$("setBtn").setAttribute("aria-expanded",false)});
+/* the theme button redraws its own icon, so test the path the tap took, not the removed node */
+document.addEventListener("click",function(e){if(e.composedPath().indexOf($("setBtn").parentNode)<0){$("setPanel").hidden=true;$("setBtn").setAttribute("aria-expanded",false)}});
 icon();applyLang();
 try{if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(function(){return navigator.serviceWorker.ready}).then(offState).catch(function(){})}}catch(e){}
 setTimeout(function(){try{getW().then(offState).catch(function(){cam.w=null;offState()})}catch(e){cam.w=null}},800);
@@ -736,7 +820,7 @@ function ld(){try{var a=JSON.parse(localStorage.getItem(HK)||"[]");hist=Array.is
 function hSave(){try{localStorage.setItem(HK,JSON.stringify(hist.slice(0,500)))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function dstr(ts){return new Date(ts).toLocaleString(lang==="bn"?"bn-BD":"en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}
-function paint(){var y=$("yield").textContent,bx=document.querySelector(".yield");bx.className="yield";
+function paint(){$("copyRes").disabled=$("yield").textContent==="–";var y=$("yield").textContent,bx=document.querySelector(".yield");bx.className="yield";
  if(y!=="–")bx.classList.add($("msg").querySelector(".ok")?"ok":"wn");$("saveBtn").disabled=(y==="–"||saved)}
 var mo=new MutationObserver(paint);mo.observe($("yield"),{childList:true,characterData:true,subtree:true});mo.observe($("msg"),{childList:true,subtree:true});
 function setShift(s){shift=s;document.querySelectorAll("#savePanel .sb").forEach(function(b){b.classList.toggle("on",b.dataset.s===s)});try{localStorage.setItem("sc-shift",s)}catch(e){}}
@@ -755,7 +839,7 @@ function pre(){var an=$("autoNote");an.textContent="";return;
  var h=hist[0];["p1","p2","p3"].forEach(function(id,i){$(id).value=h.c[i]});an.dataset.t=h.t;an.textContent=t("autoNote").replace("%s",dstr(h.t));calc()}
 $("clear").addEventListener("click",function(){saved=false;bonus=0;inc={};exInfo();$("saveMsg").innerHTML="";pre();paint()});
 function rep(h){var u=" "+t("u");return t("title")+"\n"+dstr(h.t)+(h.s?" | "+t("shiftL")+" "+h.s:"")+"\n"+t("r1")+": "+fmt(h.g)+u+"\n"+t("r2")+": "+fmt(h.bw)+u+" ("+fmt(h.bp,2)+"%)\n"+t("r3")+": "+fmt(h.pw)+u+" ("+fmt(h.pp,2)+"%)\n"+t("r4")+": "+fmt(h.u)+u+"\n"+t("yl")+": "+fmt(h.y,2)+"%"+(h.o?"\n"+h.o:"")}
-function cp(s,b){function done(){b.textContent=t("copied");setTimeout(function(){b.textContent=t("cpy")},1300)}
+function cp(s,b){function done(){b.textContent=t("copied");setTimeout(function(){b.textContent=t(b.id==="copyRes"?"copyRes":"cpy")},1300)}
  function fb(){var a=document.createElement("textarea");a.value=s;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){}a.remove()}
  try{navigator.clipboard.writeText(s).then(done,fb)}catch(e){fb()}}
 function st(k,v){return'<div class="st"><span>'+t(k)+"</span><b>"+v+"</b></div>"}
@@ -787,6 +871,9 @@ $("rf").addEventListener("change",function(){var f=this.files[0];this.value="";i
   hist.sort(function(x,y){return y.t-x.t});hSave();rh();$("hmsg").innerHTML='<div class="msg ok" style="margin-top:10px">'+t("rok").replace("%s",fmt(n))+"</div>"}
   catch(e){$("hmsg").innerHTML='<div class="msg" style="margin-top:10px">'+t("rbad")+"</div>"}};fr.readAsText(f)});
 $("lang").addEventListener("click",function(){exInfo();var an=$("autoNote");if(an.dataset.t&&an.textContent)an.textContent=t("autoNote").replace("%s",dstr(+an.dataset.t));if(document.body.classList.contains("hv"))rh()});
+$("copyRes").addEventListener("click",function(){var b=this,rows=[["r1","good"],["r2","bw"],["r3","pw"],["r4","tot"],["yl","yield"]];
+ var txt=t("title")+"\n"+dstr(Date.now())+"\n"+rows.map(function(r){return t(r[0])+": "+$(r[1]).textContent}).join("\n");
+ cp(txt,b)});
 ld();try{var ss=localStorage.getItem("sc-shift");setShift(ss||"")}catch(e){}
 L.en.exAdd="Add";L.bn.exAdd="যোগ করুন";L.en.exInfo="Extra added to all 3 counters: +%s";L.bn.exInfo="৩টি কাউন্টারেই বাড়তি যোগ হয়েছে: +%s";L.en.exUndo="Undo";L.bn.exUndo="বাতিল";
 var C3=["c1","c2","c3"];
