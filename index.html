@@ -576,7 +576,7 @@ function flat(d,w,h){var n=w*h,v=new Uint8Array(n),S=8,gw=Math.ceil(w/S),gh=Math
 function frame(src,sw,sh,mxw,fl,roi){var oy=0,hh=sh,ox=0,ww=sw;
  if(roi){oy=Math.max(0,Math.floor(roi.y0));hh=Math.min(sh,Math.ceil(roi.y1))-oy;if(hh<40){oy=0;hh=sh}
   if(roi.x1>roi.x0){ox=Math.max(0,Math.floor(roi.x0));ww=Math.min(sw,Math.ceil(roi.x1))-ox;if(ww<80){ox=0;ww=sw}}}
- var s=Math.min(1.5,(mxw||960)/ww),w=Math.round(ww*s),h=Math.round(hh*s),c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d",{willReadFrequently:true});x.imageSmoothingQuality="high";x.drawImage(src,ox,oy,ww,hh,0,0,w,h);
+ var s=Math.min(roi&&roi.up||1.5,(mxw||960)/ww),w=Math.round(ww*s),h=Math.round(hh*s),c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d",{willReadFrequently:true});x.imageSmoothingQuality="high";x.drawImage(src,ox,oy,ww,hh,0,0,w,h);
  if(fl!==false){var im=x.getImageData(0,0,w,h);flat(im.data,w,h);x.putImageData(im,0,0)}c.s=s;c.oy=oy;c.ox=ox;return c}
 /* find where the monitor is in the picture (edge-rich area) so a small screen is cropped and enlarged before OCR */
 function findRegion(src,sw,sh){var w=320,h=Math.max(24,Math.round(w*sh/sw)),c=cam.fr||(cam.fr=document.createElement("canvas"));c.width=w;c.height=h;
@@ -691,8 +691,16 @@ function shp(v,col){var c=cam.sh||(cam.sh=document.createElement("canvas")),w=16
 /* second opinion: read the same counters by row position and compare */
 async function cross(src,w,h,r,rw,fc){try{var col=anchorCol(rw,fc)||mkCol(r,fc);if(!col)return r;var q=await colRead(src,w,h,col,false,false);if(!q)return r;
   r.same=0;r.diff=[];K.forEach(function(k,i){if(q[k]==null||r[k]==null)return;if(q[k]===r[k])r.same++;else r.diff.push([i,q[k]])})}catch(e){}return r}
+/* a far-away shot: find the blue machine screen, keep its left part (the counter table) and enlarge it */
+function findScreen(src,sw,sh){var W=320,H=Math.max(24,Math.round(W*sh/sw)),c=document.createElement("canvas");c.width=W;c.height=H;
+ var x=c.getContext("2d",{willReadFrequently:true});x.drawImage(src,0,0,W,H);var d=x.getImageData(0,0,W,H).data,xs=[],ys=[],i,j,p;
+ for(j=0;j<H;j++)for(i=0;i<W;i++){p=(j*W+i)*4;if(d[p+2]>140&&d[p+2]-d[p]>60){xs.push(i);ys.push(j)}}
+ if(xs.length<W*H*.03)return null;xs.sort(numAsc);ys.sort(numAsc);
+ var q=function(a,f){return a[Math.floor(f*(a.length-1))]},k=sw/W,x0=q(xs,.02)*k,x1=q(xs,.98)*k,y0=q(ys,.02)*k,y1=q(ys,.98)*k;
+ return{x0:x0,x1:x0+(x1-x0)*.6,y0:y0,y1:Math.min(sh,y1),up:3.2}}
 async function readPhoto(src,w,h){var g=findRegion(src,w,h),T=[[1100,false,g],[1400,true,g],[1000,false,null],[1300,true,null]],best=null;
  if(!g)T.splice(0,2);
+ var scr=findScreen(src,w,h);if(scr)T.unshift([1500,false,scr]);
  for(var i=0;i<T.length;i++){var fc=frame(src,w,h,T[i][0],T[i][1],T[i][2]),rw=await ocrRows(fc),r=parse(rw);
   if(r.chk===true&&good(r))return await cross(src,w,h,r,rw,fc);
   var col=anchorCol(rw,fc)||mkCol(r,fc);if(col){for(var vv=0;vv<2;vv++){var r2=await colRead(src,w,h,col,false,vv===1);if(r2&&r2.chk===true&&good(r2))return r2;
