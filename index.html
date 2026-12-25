@@ -535,7 +535,8 @@ function gridParse(rows){var al=align(rows),r={rows:{}},a=pickInt(al,rows,1),b=p
  var pi=al.map[6];if(pi!=null){var o=al.inf[pi],q=o.tk.length?o.tk[o.tk.length-1]:null;if(q){if(o.rt==="d3")P=q.v;else if(o.rt==="I"&&q.s.length===5)P=q.v/1000}}
  var tp={};for(var kk in al.map)tp[kk]=rows[al.map[kk]];
  return{r:r,E:e?e.v:null,P:P,nm:al.n,tp:tp}}
-function parse(rows){var x=gridParse(rows),y=scan(rows);if(!/quant|preform|blow|filler|product/i.test(rows.map(function(o){return o.t}).join(" "))){x.r={rows:{}};x.E=null;x.P=null;x.tp={}}var r=x.r;
+function named(rows){return /quantity|preform\s*q|blowed|filler\s*mach|productiv/i.test(rows.map(function(o){return o.t}).join(" "))}
+function parse(rows){var x=gridParse(rows),y=scan(rows);if(!named(rows)){x.r={rows:{}};x.E=null;x.P=null;x.tp={}}var r=x.r;
  K.forEach(function(k){if(r[k]==null&&y[k]!=null){r[k]=y[k];r.rows[k]=y.rows[k]}});
  var E=x.E!=null?x.E:y.E,P=x.P!=null?x.P:y.P;
  r.chk=(P!=null&&E!=null&&r.c2>0)?Math.abs(E/r.c2*100-P)<0.0011:null;r.nm=x.nm;
@@ -545,10 +546,15 @@ function anchorCol(rows,c){var P=null,I=[],ox=c.ox||0;
  rows.forEach(function(o){(o.w||[]).forEach(function(q){if(!(q.h>0))return;var z=q.t.replace(/[^0-9.]/g,"").replace(/\.+$/,""),
   w={x:ox+q.x/c.s,r:ox+(q.x+q.w)/c.s,y:c.oy+(q.y+q.h/2)/c.s,h:q.h/c.s,cw:q.w/q.t.length/c.s};
   if(/^\d{2}\.\d{3}$/.test(z)&&+z>50&&!P){w.v=+z;P=w}else if(/^\d{5,8}$/.test(z))I.push(w)})});
- if(!P)return null;var best=null,bd=9;
- I.forEach(function(w){if(Math.abs(w.r-P.r)>9*P.h)return;var d=(w.y-P.y)/(P.h*2.9);[-5,-4,-1,1].forEach(function(k){var e=Math.abs(d-k)/Math.abs(k);if(e<bd&&e<.25){bd=e;best={w:w,b:(w.y-P.y)/k}}})});
- if(!best)return null;var b=best.b,hh=Math.max(8,Math.min(P.h,b*.6)),xr=best.w.r,a=P.y-6*b;
- return{P:P.v,a:a,b:b,hh:hh,xr:xr,x0:xr-8.5*best.w.cw-hh,x1:xr+1.4*hh,y0:a+b-.5*b,y1:a+7*b+.5*b}}
+ if(!P)return null;
+ /* take the row pitch that explains the most counters, not just the first neighbour */
+ var near=I.filter(function(w){return Math.abs(w.r-P.r)<=9*P.h}),best=null,bs=0,be=9;
+ near.forEach(function(w){[-5,-4,-3,-1,1].forEach(function(k){var t=(w.y-P.y)/k;if(!(t>1.8*P.h&&t<5.5*P.h))return;var n=0,e=0,m=[];
+  near.forEach(function(q){var d=(q.y-P.y)/t,j=Math.round(d),x=Math.abs(d-j);if([-5,-4,-3,-1,1].indexOf(j)>=0&&x<.14){n++;e+=x;m.push({k:j,w:q})}});
+  if(n>bs||(n===bs&&e/n<be)){bs=n;be=e/n;best=m}})});
+ if(!best||bs<2)return null;var sk=0,sy=0;best.forEach(function(m){sk+=m.k*m.k;sy+=m.k*(m.w.y-P.y)});
+ var b=sy/sk,hh=Math.max(8,Math.min(P.h,b*.6)),rs=best.map(function(m){return m.w.r}).sort(numAsc),xr=rs[rs.length>>1],a=P.y-6*b,cw=best.map(function(m){return m.w.cw}).sort(numAsc)[best.length>>1];
+ return{P:P.v,a:a,b:b,hh:hh,xr:xr,x0:xr-8.5*cw-hh,x1:xr+1.4*hh,y0:a+b-.5*b,y1:a+7*b+.5*b}}
 /*ENDPURE*/
 function showDet(r){lastDet=r;$("det").innerHTML=["n1","n2","n3"].map(function(n,i){var v=r[K[i]];return"<div><span>"+t(n)+"</span><b>"+(v!=null?fmt(v):"…")+"</b></div>"}).join("")+(r.nm!=null?"<div><span>"+t("rowsf")+"</span><b>"+fmt(r.nm)+"/"+fmt(TPL.length)+"</b></div>":"")}
 function loadOcr(){return new Promise(function(ok,no){if(window.Tesseract)return ok();var s=document.createElement("script");s.src="tesseract/tesseract.min.js";
@@ -619,7 +625,7 @@ function solveC0(C){var cB=topN(C[2]||{}),cE=topN(C[5]||{}),cP=topN(C[6]||{}),be
  cB.forEach(function(b){cE.forEach(function(e){cP.forEach(function(p){if(b.v>0&&Math.abs(e.v/b.v*100-p.v)<0.0011){var sc=b.n+e.n+p.n;if(!best||sc>best.sc)best={B:b.v,E:e.v,P:p.v,sc:sc}}})})});
  if(best){V.c2=best.B;V.E=best.E;V.P=best.P;V.chk=true;
   var ta=topN(C[1]||{}),a=ta.filter(function(x){return x.v>=best.B-50&&x.v<=best.B*1.25});if(a.length===1&&ta.length===1)V.c1=a[0].v;else if(a.length&&a[0].n>=2&&(ta.length<2||ta[0].v!==a[0].v||a[0].n>ta[1].n))V.c1=a[0].v;
-  var tf=topN(C[7]||{}),f=tf.filter(function(x){return x.v<=best.E&&x.v>=best.E*.9});if(f.length&&f[0].n>=2&&(tf.length<2||tf[0].v!==f[0].v||f[0].n>tf[1].n))V.c3=f[0].v}
+  var tf=topN(C[7]||{}),f=tf.filter(function(x){return x.v<=best.E&&x.v>=best.E*.9});if(f.length===1)V.c3=f[0].v;else if(f.length&&f[0].n>=2&&(tf.length<2||tf[0].v!==f[0].v||f[0].n>tf[1].n))V.c3=f[0].v}
  else{var pk=function(i,min){var a=topN(C[i]||{})[0];return a&&a.n>=min?a.v:null};
   V.c1=pk(1,2);V.c2=pk(2,2);V.c3=pk(7,2);V.E=pk(5,2);V.P=pk(6,2);V.chk=(V.P!=null&&V.E!=null&&V.c2>0)?Math.abs(V.E/V.c2*100-V.P)<0.0011:null}
  return V}
@@ -690,6 +696,7 @@ async function readPhoto(src,w,h){var g=findRegion(src,w,h),T=[[1100,false,g],[1
  for(var i=0;i<T.length;i++){var fc=frame(src,w,h,T[i][0],T[i][1],T[i][2]),rw=await ocrRows(fc),r=parse(rw);
   if(r.chk===true&&good(r))return await cross(src,w,h,r,rw,fc);
   var col=anchorCol(rw,fc)||mkCol(r,fc);if(col){for(var vv=0;vv<2;vv++){var r2=await colRead(src,w,h,col,false,vv===1);if(r2&&r2.chk===true&&good(r2))return r2;
+   if(r2&&!named(rw)&&cnt(r2)===3&&r2.chk!==false&&good(r2))return r2;
    if(r2&&r.c1==null&&r2.c1!=null&&r2.chk===true)r.c1=r2.c1;if(r2&&sc(r2)>sc(r)){K.forEach(function(k){if(r2[k]!=null)r[k]=r2[k]});r.E=r2.E;r.P=r2.P;r.chk=r2.chk}}}
   if(!best)best=r;else{var hi=sc(r)>sc(best)?r:best,lo=hi===r?best:r;K.forEach(function(k){if(hi[k]==null&&lo[k]!=null)hi[k]=lo[k]});best=hi}
   if(cnt(best)===3&&best.chk!==false&&good(best))return best}
