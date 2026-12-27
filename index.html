@@ -591,7 +591,7 @@ function simd(){try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0
 function tmo(p,ms){return Promise.race([p,new Promise(function(_,no){setTimeout(function(){no(new Error("timeout"))},ms)})])}
 function lg(m){if(!cam.ready&&cam.say)cam.say(t("s_load")+" "+(m.status||"")+(m.progress!=null?" "+Math.round(m.progress*100)+"%":""))}
 function getW(){if(!cam.w){cam.ready=false;cam.lerr="";cam.w=(async function(){await loadOcr();var w;
- try{if(!cam.local)throw new Error("no local files");w=await tmo(Tesseract.createWorker("eng",1,{workerPath:abs("tesseract/worker.min.js"),corePath:abs("tesseract/core/"+(simd()?"tesseract-core-simd-lstm.wasm.js":"tesseract-core-lstm.wasm.js")),langPath:abs("tesseract/lang"),workerBlobURL:false,gzip:true,logger:lg}),60000)}
+ try{if(!cam.local)throw new Error("no local files");var plain=false;try{plain=(await fetch(abs("tesseract/lang/eng.traineddata"))).ok}catch(e){}w=await tmo(Tesseract.createWorker("eng",1,{workerPath:abs("tesseract/worker.min.js"),corePath:abs("tesseract/core/"+(simd()?"tesseract-core-simd-lstm.wasm.js":"tesseract-core-lstm.wasm.js")),langPath:abs("tesseract/lang"),workerBlobURL:false,gzip:!plain,logger:lg}),60000)}
  catch(e){cam.lerr=String(e&&e.message||e).slice(0,60);w=await tmo(Tesseract.createWorker("eng",1,{logger:lg}),60000)}
  await w.setParameters({tessedit_pageseg_mode:"4",tessedit_char_whitelist:""});cam.pm="loc";cam.ready=true;return w})()}return cam.w}
 async function setMode(m){var w=await getW();if(cam.pm===m)return w;
@@ -837,7 +837,7 @@ $("now").addEventListener("click",async function(){var v=$("vid");
  catch(e){if(my!==cam.shot)return;$("st").textContent=t("s_ocr")}
  cam.busy=false;v.play()});
 $("gal").addEventListener("click",function(){$("file2").click()});
-function took(){return"⏱ "+cam.secs+(lang==="bn"?" সেকেন্ড":" sec")+" ["+(cam.local&&!cam.lerr?"local":"CDN")+(simd()?" · SIMD":" · no SIMD")+" · load "+cam.load+"s · pass "+cam.passes+"]"}
+function took(){return"⏱ "+cam.secs+(cam.lerr?" {"+cam.lerr+"}":"")+(lang==="bn"?" সেকেন্ড":" sec")+" ["+(cam.local&&!cam.lerr?"local":"CDN")+(simd()?" · SIMD":" · no SIMD")+" · load "+cam.load+"s · pass "+cam.passes+"]"}
 /* a smaller copy of the scanned photo is kept with the current calculation */
 function keepShot(f){try{localStorage.removeItem("sc-shot")}catch(e){}if(!f)return;var u=URL.createObjectURL(f),im=new Image(),mine=$("shot").src;
  im.onload=function(){URL.revokeObjectURL(u);if($("shot").src!==mine)return;var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
