@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Shift Closing</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f766e">
 <style>
 #shotWrap[hidden]{display:none!important}
 :root{--bg:#fff;--card:#fff;--ink:#14231f;--mute:#5d6e68;--line:#d5ddda;--acc:#0b6b57;--acc2:#e8f3ef;--bad:#b3261e;--warn:#fff3d6;
@@ -837,7 +839,7 @@ $("now").addEventListener("click",async function(){var v=$("vid");
  catch(e){if(my!==cam.shot)return;$("st").textContent=t("s_ocr")}
  cam.busy=false;v.play()});
 $("gal").addEventListener("click",function(){$("file2").click()});
-function took(){return"⏱ "+cam.secs+(cam.lerr?" {"+cam.lerr+"}":"")+(lang==="bn"?" সেকেন্ড":" sec")+" ["+(cam.local&&!cam.lerr?"local":"CDN")+(simd()?" · SIMD":" · no SIMD")+" · load "+cam.load+"s · pass "+cam.passes+" · read "+((cam.tr||0)/1000).toFixed(1)+"s · check "+((cam.tx||0)/1000).toFixed(1)+"s · cores "+(navigator.hardwareConcurrency||"?")+"]"}
+function took(){return"⏱ "+cam.secs+(lang==="bn"?" সেকেন্ড":" sec")}
 /* a smaller copy of the scanned photo is kept with the current calculation */
 function keepShot(f){try{localStorage.removeItem("sc-shot")}catch(e){}if(!f)return;var u=URL.createObjectURL(f),im=new Image(),mine=$("shot").src;
  im.onload=function(){URL.revokeObjectURL(u);if($("shot").src!==mine)return;var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
