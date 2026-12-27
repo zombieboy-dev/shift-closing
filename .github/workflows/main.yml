@@ -1,4 +1,3 @@
-
 name: Build APK
 
 on:
@@ -87,13 +86,18 @@ jobs:
       - name: Sync
         run: npx cap sync android
 
+      - name: Sign release with the debug key
+        run: |
+          sed -i 's#release {#release {\n            signingConfig signingConfigs.debug#' android/app/build.gradle
+          grep -n "signingConfig" android/app/build.gradle
+
       - name: Build APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
       - uses: actions/upload-artifact@v4
         with:
           name: Shift-Closing-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
