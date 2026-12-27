@@ -724,11 +724,12 @@ function findScreen(src,sw,sh){var W=320,H=Math.max(24,Math.round(W*sh/sw)),c=do
  for(j=0;j<H;j++)for(i=0;i<W;i++){p=(j*W+i)*4;if(d[p+2]>140&&d[p+2]-d[p]>60){xs.push(i);ys.push(j)}}
  if(xs.length<W*H*.03)return null;xs.sort(numAsc);ys.sort(numAsc);
  var q=function(a,f){return a[Math.floor(f*(a.length-1))]},k=sw/W,x0=q(xs,.02)*k,x1=q(xs,.98)*k,y0=q(ys,.02)*k,y1=q(ys,.98)*k;
- return{x0:x0,x1:x0+(x1-x0)*.6,y0:y0,y1:Math.min(sh,y1),up:3.2}}
+ return{x0:x0,x1:x0+(x1-x0)*.75,y0:y0,y1:Math.min(sh,y1),up:3.2}}
 async function readPhoto(src,w,h){var g=findRegion(src,w,h),T=[[1100,false,g],[1400,true,g],[1000,false,null],[1300,true,null]],best=null;
  if(!g)T.splice(0,2);
  var scr=findScreen(src,w,h);if(scr)T.unshift([1500,false,scr]);
- for(var i=0;i<T.length;i++){var fc=frame(src,w,h,T[i][0],T[i][1],T[i][2]),rw=await ocrRows(fc),r=parse(rw);
+ T.unshift([1100,false,null]);var began=Date.now();
+ for(var i=0;i<T.length;i++){if(i&&Date.now()-began>40000)break;var fc=frame(src,w,h,T[i][0],T[i][1],T[i][2]),rw=await ocrRows(fc),r=parse(rw);
   if(r.chk===true&&good(r))return await cross(src,w,h,r,rw,fc);
   var col=anchorCol(rw,fc)||mkCol(r,fc);if(col){for(var vv=0;vv<2;vv++){var r2=await colRead(src,w,h,col,false,vv===1);if(r2&&r2.chk===true&&good(r2))return r2;
    if(r2&&!named(rw)&&cnt(r2)===3&&r2.chk!==false&&good(r2))return r2;
