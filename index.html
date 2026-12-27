@@ -619,8 +619,8 @@ function findRegion(src,sw,sh){var w=320,h=Math.max(24,Math.round(w*sh/sw)),c=ca
  var area=(x1-x0)*(y1-y0)/(w*h);if(area<.06||area>.88||(x1-x0)<w*.2)return null;
  return{x0:x0*sx,x1:x1*sx,y0:y0*sy,y1:y1*sy}}
 function sc(r){return cnt(r)*2+(r.chk===true?3:0)-(r.chk===false?2:0)}
-async function ocrRows(c){var w=await setMode("loc"),d=(await w.recognize(c,{},{text:true,tsv:true})).data,rows=d.tsv?tsvRows(d.tsv):[];
- if(!rows.length)rows=String(d.text||"").split("\n").map(function(t){return{t:t}});return rows}
+async function ocrRows(c){var t0=Date.now(),w=await setMode("loc"),d=(await w.recognize(c,{},{text:true,tsv:true})).data,rows=d.tsv?tsvRows(d.tsv):[];
+ if(!rows.length)rows=String(d.text||"").split("\n").map(function(t){return{t:t}});cam.tr=(cam.tr||0)+Date.now()-t0;return rows}
 
 /* ===== FAST TRACKING: once the table is found, only the number column is read (digits only, tiny image) ===== */
 function numWord(o){if(!o||!o.w)return null;for(var i=o.w.length-1;i>=0;i--){var q=o.w[i];if(q.w!=null&&q.h>0&&toks(q.t).length)return q}return null}
@@ -716,7 +716,7 @@ function shp(v,col){var c=cam.sh||(cam.sh=document.createElement("canvas")),w=16
  var x=c.getContext("2d",{willReadFrequently:true});x.drawImage(v,col.x0,col.y0,col.x1-col.x0,col.y1-col.y0,0,0,w,h);var d=x.getImageData(0,0,w,h).data,z=0,n=0,i,j,p,l;
  for(j=1;j<h;j++)for(i=1;i<w;i++){p=(j*w+i)*4;l=d[p]+d[p+1]+d[p+2];z+=Math.abs(l-(d[p-4]+d[p-3]+d[p-2]))+Math.abs(l-(d[p-w*4]+d[p-w*4+1]+d[p-w*4+2]));n++}return z/n}
 /* second opinion: read the same counters by row position and compare */
-async function cross(src,w,h,r,rw,fc){try{var col=anchorCol(rw,fc)||mkCol(r,fc);if(!col)return r;var q=await colRead(src,w,h,col,false,false);if(!q)return r;
+async function cross(src,w,h,r,rw,fc){try{var col=anchorCol(rw,fc)||mkCol(r,fc);if(!col)return r;var t0=Date.now(),q=await colRead(src,w,h,col,false,false);cam.tx=(cam.tx||0)+Date.now()-t0;if(!q)return r;
   r.same=0;r.diff=[];K.forEach(function(k,i){if(q[k]==null||r[k]==null)return;if(q[k]===r[k])r.same++;else r.diff.push([i,q[k]])})}catch(e){}return r}
 /* a far-away shot: find the blue machine screen, keep its left part (the counter table) and enlarge it */
 function findScreen(src,sw,sh){var W=320,H=Math.max(24,Math.round(W*sh/sw)),c=document.createElement("canvas");c.width=W;c.height=H;
@@ -837,7 +837,7 @@ $("now").addEventListener("click",async function(){var v=$("vid");
  catch(e){if(my!==cam.shot)return;$("st").textContent=t("s_ocr")}
  cam.busy=false;v.play()});
 $("gal").addEventListener("click",function(){$("file2").click()});
-function took(){return"⏱ "+cam.secs+(cam.lerr?" {"+cam.lerr+"}":"")+(lang==="bn"?" সেকেন্ড":" sec")+" ["+(cam.local&&!cam.lerr?"local":"CDN")+(simd()?" · SIMD":" · no SIMD")+" · load "+cam.load+"s · pass "+cam.passes+"]"}
+function took(){return"⏱ "+cam.secs+(cam.lerr?" {"+cam.lerr+"}":"")+(lang==="bn"?" সেকেন্ড":" sec")+" ["+(cam.local&&!cam.lerr?"local":"CDN")+(simd()?" · SIMD":" · no SIMD")+" · load "+cam.load+"s · pass "+cam.passes+" · read "+((cam.tr||0)/1000).toFixed(1)+"s · check "+((cam.tx||0)/1000).toFixed(1)+"s · cores "+(navigator.hardwareConcurrency||"?")+"]"}
 /* a smaller copy of the scanned photo is kept with the current calculation */
 function keepShot(f){try{localStorage.removeItem("sc-shot")}catch(e){}if(!f)return;var u=URL.createObjectURL(f),im=new Image(),mine=$("shot").src;
  im.onload=function(){URL.revokeObjectURL(u);if($("shot").src!==mine)return;var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
@@ -852,7 +852,7 @@ async function readFile(f){if(!f)return;showShot(f);keepShot(f);cam.run=false;va
  function S(k){var w=function(){return L[lang][k]!=null?t(k):k};if(m){$("st").textContent=w();return}cam.noteFn=function(){$("camNote").innerHTML='<div class="msg">'+w()+'</div>'};cam.noteFn()}
  cam.say=S;S("s_img");
  try{var b;try{b=await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){b=await createImageBitmap(f)}
-  var t0=Date.now();await getW();cam.load=((Date.now()-t0)/1000).toFixed(1);var r=await readPhoto(b,b.width,b.height);cam.secs=((Date.now()-t0)/1000).toFixed(1);if(b.close)b.close();
+  var t0=Date.now();cam.tr=0;cam.tx=0;await getW();cam.load=((Date.now()-t0)/1000).toFixed(1);var r=await readPhoto(b,b.width,b.height);cam.secs=((Date.now()-t0)/1000).toFixed(1);if(b.close)b.close();
   if(K.some(function(k){return r[k]!=null})){showDet(r);accept(r)}else{S("s_none");$("shotMsg").textContent=took()}}
  catch(e){S("s_none")}}
 function onFile(){var f=this.files[0];this.value="";if(f)$("cam").classList.remove("on");readFile(f)}
