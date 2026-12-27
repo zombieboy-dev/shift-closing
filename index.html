@@ -729,7 +729,7 @@ async function readPhoto(src,w,h){var g=findRegion(src,w,h),T=[[1100,false,g],[1
  if(!g)T.splice(0,2);
  var scr=findScreen(src,w,h);if(scr)T.unshift([1500,false,scr]);
  T.unshift([1100,false,null]);var began=Date.now();
- for(var i=0;i<T.length;i++){if(i&&Date.now()-began>40000)break;var fc=frame(src,w,h,T[i][0],T[i][1],T[i][2]),rw=await ocrRows(fc),r=parse(rw);
+ for(var i=0;i<T.length;i++){if(i&&Date.now()-began>40000)break;cam.passes=i+1;var fc=frame(src,w,h,T[i][0],T[i][1],T[i][2]),rw=await ocrRows(fc),r=parse(rw);
   if(r.chk===true&&good(r))return await cross(src,w,h,r,rw,fc);
   var col=anchorCol(rw,fc)||mkCol(r,fc);if(col){for(var vv=0;vv<2;vv++){var r2=await colRead(src,w,h,col,false,vv===1);if(r2&&r2.chk===true&&good(r2))return r2;
    if(r2&&!named(rw)&&cnt(r2)===3&&r2.chk!==false&&good(r2))return r2;
@@ -837,7 +837,7 @@ $("now").addEventListener("click",async function(){var v=$("vid");
  catch(e){if(my!==cam.shot)return;$("st").textContent=t("s_ocr")}
  cam.busy=false;v.play()});
 $("gal").addEventListener("click",function(){$("file2").click()});
-function took(){return"⏱ "+cam.secs+(lang==="bn"?" সেকেন্ড":" sec")}
+function took(){return"⏱ "+cam.secs+(lang==="bn"?" সেকেন্ড":" sec")+" ["+(cam.local&&!cam.lerr?"local":"CDN")+(simd()?" · SIMD":" · no SIMD")+" · load "+cam.load+"s · pass "+cam.passes+"]"}
 /* a smaller copy of the scanned photo is kept with the current calculation */
 function keepShot(f){try{localStorage.removeItem("sc-shot")}catch(e){}if(!f)return;var u=URL.createObjectURL(f),im=new Image(),mine=$("shot").src;
  im.onload=function(){URL.revokeObjectURL(u);if($("shot").src!==mine)return;var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
@@ -852,7 +852,7 @@ async function readFile(f){if(!f)return;showShot(f);keepShot(f);cam.run=false;va
  function S(k){var w=function(){return L[lang][k]!=null?t(k):k};if(m){$("st").textContent=w();return}cam.noteFn=function(){$("camNote").innerHTML='<div class="msg">'+w()+'</div>'};cam.noteFn()}
  cam.say=S;S("s_img");
  try{var b;try{b=await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){b=await createImageBitmap(f)}
-  var t0=Date.now(),r=await readPhoto(b,b.width,b.height);cam.secs=((Date.now()-t0)/1000).toFixed(1);if(b.close)b.close();
+  var t0=Date.now();await getW();cam.load=((Date.now()-t0)/1000).toFixed(1);var r=await readPhoto(b,b.width,b.height);cam.secs=((Date.now()-t0)/1000).toFixed(1);if(b.close)b.close();
   if(K.some(function(k){return r[k]!=null})){showDet(r);accept(r)}else{S("s_none");$("shotMsg").textContent=took()}}
  catch(e){S("s_none")}}
 function onFile(){var f=this.files[0];this.value="";if(f)$("cam").classList.remove("on");readFile(f)}
